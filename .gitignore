@@ -1,0 +1,10 @@
+.env
+.env.*
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.vscode/
+.DS_Store
+*.log

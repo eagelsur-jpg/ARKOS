@@ -1,0 +1,11 @@
+{
+  "name": "arkos",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "doctor": "node apps/cli/src/doctor.js"
+  }
+}

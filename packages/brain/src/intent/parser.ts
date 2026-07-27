@@ -1,14 +1,11 @@
 import { tokenize } from "./tokenizer";
 import { Intent } from "./intent";
+import { validateGrammar } from "./grammar";
 
 export function parseIntent(input: string): Intent {
   const tokens = tokenize(input);
 
-  if (tokens.length < 4) {
-    throw new Error(
-      "Invalid command. Expected: arkos <action> <resource> <name>"
-    );
-  }
+  validateGrammar(tokens);
 
   return {
     action: tokens[1],

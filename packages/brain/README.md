@@ -2,22 +2,26 @@
 
 ## Responsibilities
 
-- Parse human intent
+- Parse commands
+- Validate grammar
+- Produce Intent
 - Produce Execution Plans
-- Build Task graphs
-- Never touch the filesystem
-- Never generate code
+- Build Task Graphs
 
-Pipeline
+Architecture
 
-Human Intent
-    ↓
+Human
+  ↓
+Tokenizer
+  ↓
+Grammar Validator
+  ↓
 Intent Parser
-    ↓
+  ↓
 Planner
-    ↓
+  ↓
 ExecutionPlan
 
-The Brain thinks.
+The Brain never writes files.
 
-The Generator executes.
+The Generator never thinks.

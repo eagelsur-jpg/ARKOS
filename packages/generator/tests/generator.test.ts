@@ -8,6 +8,14 @@ const plan = brain.think({
   intent: "arkos make service payment",
 });
 
-generator.execute(plan);
+const artifact = generator.generate(plan);
 
-console.log("✅ Generator executed ExecutionPlan.");
+if (artifact.id !== plan.id) {
+  throw new Error("Artifact ID mismatch.");
+}
+
+if (artifact.source !== "generator") {
+  throw new Error("Invalid artifact source.");
+}
+
+console.log("✅ Generator Output OK");

@@ -1,29 +1,22 @@
 # ARKOS Generator
 
-## Responsibility
+Responsibilities
 
-The Generator executes an ExecutionPlan.
+- Consume ExecutionPlans
+- Produce RenderedArtifacts
 
-Current capabilities:
+The Generator never:
 
-- CREATE_DIRECTORY
-- GENERATE_FILE
+- Writes files
+- Reads templates directly
+- Knows filesystem details
 
-Architecture:
+Pipeline
 
 ExecutionPlan
       │
       ▼
-Executor
+Generator
       │
       ▼
-Registry
-      │
-      ▼
-Action
-
-The Generator never thinks.
-
-The Brain creates plans.
-
-The Generator executes them.
+RenderedArtifact

@@ -1,8 +1,13 @@
 import { ExecutionPlan } from "@arkos/brain";
-import { executePlan } from "./executor";
+import { RenderedArtifact } from "@arkos/output";
 
 export class Generator {
-  execute(plan: ExecutionPlan): void {
-    executePlan(plan);
+  generate(plan: ExecutionPlan): RenderedArtifact {
+    return {
+      id: plan.id,
+      source: "generator",
+      generatedAt: new Date(),
+      files: [],
+    };
   }
 }

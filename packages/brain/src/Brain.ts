@@ -1,5 +1,6 @@
 import { BrainContract } from "./contracts";
-import { BrainRequest, ExecutionPlan } from "./types";
+import { BrainRequest } from "./types";
+import { ExecutionPlan } from "./plan";
 import { createPlan } from "./planner";
 
 export class Brain implements BrainContract {

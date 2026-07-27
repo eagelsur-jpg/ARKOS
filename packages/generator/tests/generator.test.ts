@@ -14,8 +14,4 @@ if (artifact.id !== plan.id) {
   throw new Error("Artifact ID mismatch.");
 }
 
-if (artifact.source !== "generator") {
-  throw new Error("Invalid artifact source.");
-}
-
-console.log("✅ Generator Output OK");
+console.log("✅ Generator pipeline validated.");

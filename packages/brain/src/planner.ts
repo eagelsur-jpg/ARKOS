@@ -18,6 +18,8 @@ export function createPlan(
   return {
     id: randomUUID(),
     goal: request.intent,
+    resource: intent.resource,
+    name: intent.name,
     metadata: {
       createdAt: new Date(),
       version: 2,

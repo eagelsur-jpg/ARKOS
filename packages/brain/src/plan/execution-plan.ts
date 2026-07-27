@@ -9,7 +9,12 @@ export type PlanStatus =
 
 export interface ExecutionPlan {
   id: string;
+
   goal: string;
+
+  resource: string;
+
+  name: string;
 
   metadata: {
     createdAt: Date;

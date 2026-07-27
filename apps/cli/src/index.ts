@@ -1,6 +1,8 @@
 import { Command } from "commander";
 import { ArkosCore } from "../../../packages/core/src/core";
 import { loadWorkflow } from "../../../packages/workflow/src";
+import { Brain } from "@arkos/brain";
+import { executePlan } from "@arkos/generator";
 
 const program = new Command();
 const core = new ArkosCore();
@@ -28,7 +30,6 @@ program
 program
   .command("run <workflow>")
   .action((workflowName) => {
-
     const workflow = loadWorkflow(workflowName);
 
     console.log("\n🚀 ARKOS\n");
@@ -41,6 +42,20 @@ program
     }
 
     console.log("🎉 Workflow completed");
+  });
+
+program
+  .command("make <resource> <name>")
+  .action(async (resource, name) => {
+    const brain = new Brain();
+
+    const plan = brain.think({
+      intent: `arkos make ${resource} ${name}`,
+    });
+
+    await executePlan(plan);
+
+    console.log(`\n✅ Generated ${resource}: ${name}`);
   });
 
 program.parse();

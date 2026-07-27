@@ -1,3 +1,9 @@
+export interface PackageInfo {
+  name: string;
+  path: string;
+  dependencies: string[];
+}
+
 export interface RepositorySummary {
   root: string;
 
@@ -10,4 +16,6 @@ export interface RepositorySummary {
   packageManagers: string[];
 
   languages: string[];
+
+  packageGraph: PackageInfo[];
 }

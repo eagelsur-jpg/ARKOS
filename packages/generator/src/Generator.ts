@@ -1,7 +1,8 @@
 import { ExecutionPlan } from "@arkos/brain";
+import { executePlan } from "./executor";
 
 export class Generator {
   execute(plan: ExecutionPlan): void {
-    console.log("Executing plan:", plan.id);
+    executePlan(plan);
   }
 }

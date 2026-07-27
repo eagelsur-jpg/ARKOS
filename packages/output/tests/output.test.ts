@@ -2,4 +2,19 @@ import { FilesystemWriter } from "../src";
 
 const writer = new FilesystemWriter();
 
-console.log("✅ Output package initialized:", writer instanceof FilesystemWriter);
+const artifact = {
+  id: "artifact-1",
+  source: "generator",
+  generatedAt: new Date(),
+  files: [
+    {
+      path: "index.ts",
+      content: "export {};",
+      encoding: "utf8" as const,
+    },
+  ],
+};
+
+writer.write(artifact);
+
+console.log("✅ Output Artifact OK");

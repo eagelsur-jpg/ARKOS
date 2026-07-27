@@ -1,13 +1,29 @@
 # ARKOS Generator
 
+## Responsibility
+
 The Generator executes an ExecutionPlan.
 
-Responsibilities:
+Current capabilities:
 
-- Execute Tasks
-- Dispatch ActionTypes
-- Never think
-- Never plan
+- CREATE_DIRECTORY
+- GENERATE_FILE
 
-Brain thinks.
-Generator executes.
+Architecture:
+
+ExecutionPlan
+      │
+      ▼
+Executor
+      │
+      ▼
+Registry
+      │
+      ▼
+Action
+
+The Generator never thinks.
+
+The Brain creates plans.
+
+The Generator executes them.

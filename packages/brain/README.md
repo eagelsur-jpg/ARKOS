@@ -1,19 +1,23 @@
 # ARKOS Brain
 
-## Responsibility
+## Responsibilities
 
-The Brain is responsible for transforming human intent into an Execution Plan.
+- Parse human intent
+- Produce Execution Plans
+- Build Task graphs
+- Never touch the filesystem
+- Never generate code
 
-Current capabilities:
+Pipeline
 
-- Accepts a BrainRequest.
-- Produces an ExecutionPlan.
-- Generates Task objects.
-- Uses ActionType definitions.
-- No AI.
-- No filesystem access.
-- No code generation.
+Human Intent
+    ↓
+Intent Parser
+    ↓
+Planner
+    ↓
+ExecutionPlan
 
-The Brain THINKS.
+The Brain thinks.
 
-The Generator EXECUTES.
+The Generator executes.

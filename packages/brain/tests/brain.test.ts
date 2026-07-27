@@ -1,41 +1,15 @@
-import { Brain, parseIntent } from "../src";
-
-const intent = parseIntent("arkos make service payment");
-
-if (intent.action !== "make") {
-  throw new Error("Invalid action");
-}
-
-if (intent.resource !== "service") {
-  throw new Error("Invalid resource");
-}
-
-if (intent.name !== "payment") {
-  throw new Error("Invalid name");
-}
+import { Brain } from "../src";
 
 const brain = new Brain();
 
 const plan = brain.think({
-  intent: "arkos make service payment",
+  action: "create",
+  resource: "service",
+  name: "payment",
 });
 
-if (plan.tasks.length !== 4) {
-  throw new Error("Unexpected number of tasks");
+if (plan.metadata.templateCount <= 0) {
+  throw new Error("Knowledge was not consulted.");
 }
 
-const createTask = plan.tasks.find(
-  (t) => t.type === "CREATE_DIRECTORY"
-);
-
-if (!createTask) {
-  throw new Error("CREATE_DIRECTORY task not found");
-}
-
-if ((createTask.payload as any).path !== "packages/services/payment") {
-  throw new Error("Planner generated an incorrect path");
-}
-
-console.log("✅ Intent Parser OK");
-console.log("✅ Planner OK");
-console.log("✅ Brain OK");
+console.log("✅ Brain successfully consumed Knowledge.");

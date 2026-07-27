@@ -2,3 +2,4 @@ export * from "./types";
 export * from "./contracts";
 export * from "./planner";
 export * from "./Brain";
+export * from "./plan";

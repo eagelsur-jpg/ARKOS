@@ -19,6 +19,7 @@ export interface ExecutionPlan {
   metadata: {
     createdAt: Date;
     version: number;
+    knowledgeEnabled: boolean;
   };
 
   tasks: Task[];

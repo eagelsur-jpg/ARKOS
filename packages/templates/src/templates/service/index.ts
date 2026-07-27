@@ -5,7 +5,7 @@ export const serviceTemplate: TemplateDefinition = {
   language: "typescript",
   files: [
     {
-      path: "index.ts",
+      path: "src/index.ts",
       content: `export class {{name}}Service {
 
   constructor() {}

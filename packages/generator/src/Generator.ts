@@ -1,6 +1,10 @@
 import { ExecutionPlan } from "@arkos/brain";
 import { RenderedArtifact } from "@arkos/output";
 import { Validator } from "@arkos/validator";
+import {
+  getServiceTemplate,
+  renderTemplate,
+} from "@arkos/templates";
 
 export class Generator {
   private readonly validator = new Validator();
@@ -14,11 +18,18 @@ export class Generator {
       );
     }
 
+    const template = renderTemplate(
+      getServiceTemplate(),
+      {
+        name: plan.name,
+      }
+    );
+
     return {
       id: plan.id,
       source: "generator",
       generatedAt: new Date(),
-      files: [],
+      files: template.files,
     };
   }
 }

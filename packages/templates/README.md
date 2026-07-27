@@ -1,13 +1,22 @@
 # ARKOS Templates
 
-The Template Engine is responsible for rendering source files.
+Responsibilities
 
-Responsibilities:
-
-- Store templates
-- Load templates
+- Store TemplateDefinitions
 - Render templates
-- Never write files
+- Produce multiple files
+- Replace placeholders
 
-The Generator writes files.
-The Template Engine produces content.
+Pipeline
+
+TemplateDefinition
+        │
+        ▼
+Render Engine
+        │
+        ▼
+Rendered Files
+
+The Template Engine never writes files.
+
+The Generator is responsible for writing rendered files.

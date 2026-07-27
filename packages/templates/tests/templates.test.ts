@@ -1,9 +1,18 @@
-import { TemplateRegistry } from "../src";
+import {
+  TemplateRegistry,
+  renderTemplate,
+} from "../src";
 
 const template = TemplateRegistry.service();
 
-if (template.files.length !== 2) {
-  throw new Error("Unexpected template file count.");
+const rendered = renderTemplate(template, {
+  name: "payment",
+});
+
+if (
+  !rendered.files[0].content.includes("PaymentService")
+) {
+  throw new Error("Template rendering failed.");
 }
 
-console.log("✅ TemplateDefinition OK");
+console.log("✅ Template rendering OK");

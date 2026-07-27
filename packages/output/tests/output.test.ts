@@ -1,20 +1,35 @@
-import { FilesystemWriter } from "../src";
+import fs from "fs";
+import path from "path";
+
+import {
+  FilesystemWriter,
+  RenderedArtifact,
+} from "../src";
 
 const writer = new FilesystemWriter();
 
-const artifact = {
+const artifact: RenderedArtifact = {
   id: "artifact-1",
   source: "generator",
   generatedAt: new Date(),
   files: [
     {
-      path: "index.ts",
-      content: "export {};",
-      encoding: "utf8" as const,
+      path: "tmp/output-demo/index.ts",
+      content: "export const demo = true;\n",
+      encoding: "utf8",
     },
   ],
 };
 
-writer.write(artifact);
+await writer.write(artifact);
 
-console.log("✅ Output Artifact OK");
+const output = path.resolve(
+  process.cwd(),
+  "tmp/output-demo/index.ts"
+);
+
+if (!fs.existsSync(output)) {
+  throw new Error("Output file was not written.");
+}
+
+console.log("✅ FilesystemWriter OK");

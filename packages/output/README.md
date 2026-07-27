@@ -1,12 +1,24 @@
 # ARKOS Output
 
-The Output package is responsible for persisting rendered artifacts.
+Responsibilities
 
-Responsibilities:
+- Persist RenderedArtifacts
+- Support multiple output targets
+- Isolate filesystem operations
 
-- Receive rendered artifacts
-- Write artifacts to an output target
-- Support multiple output implementations
+Architecture
 
-The Generator never writes files.
-The Output package persists artifacts.
+RenderedArtifact
+        │
+        ▼
+OutputWriter
+        │
+        ▼
+FilesystemWriter
+
+Future writers
+
+- GitWriter
+- ZipWriter
+- DockerWriter
+- VPSWriter

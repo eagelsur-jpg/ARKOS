@@ -2,8 +2,8 @@ import { TemplateRegistry } from "../src";
 
 const template = TemplateRegistry.service();
 
-if (!template.includes("{{name}}")) {
-  throw new Error("Template placeholder not found.");
+if (template.files.length !== 2) {
+  throw new Error("Unexpected template file count.");
 }
 
-console.log("✅ Service template loaded successfully.");
+console.log("✅ TemplateDefinition OK");

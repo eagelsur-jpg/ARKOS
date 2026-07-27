@@ -1,20 +1,14 @@
 import { ExecutionPlan } from "@arkos/brain";
-import { ActionRegistry } from "./registry";
+import { Generator } from "./Generator";
+import { FilesystemWriter } from "@arkos/output";
 
-export function executePlan(plan: ExecutionPlan): void {
-  if (!plan.tasks.length) {
-    throw new Error("ExecutionPlan contains no tasks.");
-  }
+export async function executePlan(plan: ExecutionPlan): Promise<void> {
+  const generator = new Generator();
+  const writer = new FilesystemWriter();
 
-  for (const task of plan.tasks) {
-    const action = ActionRegistry.get(task.type);
+  const artifact = generator.generate(plan);
 
-    if (!action) {
-      throw new Error(`Unknown action: ${task.type}`);
-    }
-
-    action(task.payload);
-  }
+  await writer.write(artifact);
 
   console.log("✅ ExecutionPlan completed.");
 }

@@ -1,14 +1,19 @@
 import { randomUUID } from "crypto";
 import { BrainRequest } from "./types";
 import { ActionType, ExecutionPlan } from "./plan";
+import { parseIntent } from "./intent";
 
 export function createPlan(request: BrainRequest): ExecutionPlan {
+  const intent = parseIntent(request.intent);
+
+  const basePath = `packages/${intent.resource}s/${intent.name}`;
+
   return {
     id: randomUUID(),
     goal: request.intent,
     metadata: {
       createdAt: new Date(),
-      version: 1,
+      version: 2,
     },
     status: "ready",
     tasks: [
@@ -16,7 +21,7 @@ export function createPlan(request: BrainRequest): ExecutionPlan {
         id: randomUUID(),
         type: ActionType.CREATE_DIRECTORY,
         payload: {
-          path: "packages/payment",
+          path: basePath,
         },
         dependsOn: [],
         status: "pending",
@@ -25,8 +30,8 @@ export function createPlan(request: BrainRequest): ExecutionPlan {
         id: randomUUID(),
         type: ActionType.GENERATE_FILE,
         payload: {
-          template: "service",
-          output: "packages/payment/index.ts",
+          template: intent.resource,
+          output: `${basePath}/index.ts`,
         },
         dependsOn: [],
         status: "pending",
@@ -35,7 +40,7 @@ export function createPlan(request: BrainRequest): ExecutionPlan {
         id: randomUUID(),
         type: ActionType.REGISTER_EXPORT,
         payload: {
-          target: "packages/index.ts",
+          target: `packages/${intent.resource}s/index.ts`,
         },
         dependsOn: [],
         status: "pending",

@@ -1,0 +1,14 @@
+{
+  "name": "@arkos/cli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@arkos/brain": "*",
+    "@arkos/core": "*",
+    "@arkos/generator": "*",
+    "@arkos/workflow": "*",
+    "commander": "^15.0.0"
+  }
+}

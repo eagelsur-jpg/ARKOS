@@ -2,14 +2,18 @@
 
 ## Responsibility
 
-The Brain transforms human intent into an Execution Plan.
+The Brain is responsible for transforming human intent into an Execution Plan.
 
-Current version:
+Current capabilities:
+
 - Accepts a BrainRequest.
-- Returns a simple ExecutionPlan.
+- Produces an ExecutionPlan.
+- Generates Task objects.
+- Uses ActionType definitions.
 - No AI.
-- No LLM.
 - No filesystem access.
 - No code generation.
 
-This package is responsible only for planning.
+The Brain THINKS.
+
+The Generator EXECUTES.

@@ -2,9 +2,16 @@ import { randomUUID } from "crypto";
 import { BrainRequest } from "./types";
 import { ActionType, ExecutionPlan } from "./plan";
 import { parseIntent } from "./intent";
+import { Knowledge } from "@arkos/knowledge";
 
-export function createPlan(request: BrainRequest): ExecutionPlan {
+export function createPlan(
+  request: BrainRequest,
+  knowledge: Knowledge
+): ExecutionPlan {
   const intent = parseIntent(request.intent);
+
+  // Consult Knowledge (future planning rules/templates)
+  knowledge.getTemplates();
 
   const basePath = `packages/${intent.resource}s/${intent.name}`;
 
@@ -14,6 +21,7 @@ export function createPlan(request: BrainRequest): ExecutionPlan {
     metadata: {
       createdAt: new Date(),
       version: 2,
+      knowledgeEnabled: true,
     },
     status: "ready",
     tasks: [

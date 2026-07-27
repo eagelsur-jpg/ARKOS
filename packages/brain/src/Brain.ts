@@ -1,16 +1,12 @@
 import { Knowledge } from "@arkos/knowledge";
-import { Planner } from "./planner";
-import { Intent } from "./intent";
+import { createPlan } from "./planner";
+import { BrainRequest } from "./types";
 import { ExecutionPlan } from "./plan";
 
 export class Brain {
   private readonly knowledge = new Knowledge();
-  private readonly planner = new Planner();
 
-  think(intent: Intent): ExecutionPlan {
-    return this.planner.createPlan({
-      intent,
-      knowledge: this.knowledge,
-    });
+  think(request: BrainRequest): ExecutionPlan {
+    return createPlan(request, this.knowledge);
   }
 }

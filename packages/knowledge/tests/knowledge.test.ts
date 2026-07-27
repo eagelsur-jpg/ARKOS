@@ -2,8 +2,16 @@ import { Knowledge } from "../src";
 
 const knowledge = new Knowledge();
 
-console.log("Capabilities:", knowledge.getCapabilities().length);
-console.log("Rules:", knowledge.getRules().length);
-console.log("Templates:", knowledge.getTemplates().length);
+if (knowledge.getCapabilities().length === 0) {
+  throw new Error("Capabilities registry is empty.");
+}
 
-console.log("✅ Knowledge package initialized");
+if (knowledge.getRules().length === 0) {
+  throw new Error("Rules registry is empty.");
+}
+
+if (knowledge.getTemplates().length === 0) {
+  throw new Error("Templates registry is empty.");
+}
+
+console.log("✅ Knowledge registry initialized.");

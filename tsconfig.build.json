@@ -1,0 +1,65 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/brain"
+    },
+    {
+      "path": "./packages/compiler"
+    },
+    {
+      "path": "./packages/config"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/engine"
+    },
+    {
+      "path": "./packages/generator"
+    },
+    {
+      "path": "./packages/knowledge"
+    },
+    {
+      "path": "./packages/logger"
+    },
+    {
+      "path": "./packages/output"
+    },
+    {
+      "path": "./packages/repository"
+    },
+    {
+      "path": "./packages/runtime"
+    },
+    {
+      "path": "./packages/task-runner"
+    },
+    {
+      "path": "./packages/templates"
+    },
+    {
+      "path": "./packages/validator"
+    },
+    {
+      "path": "./packages/workflow"
+    },
+    {
+      "path": "./packages/test-runner"
+    },
+    {
+      "path": "./packages/linter"
+    },
+    {
+      "path": "./packages/formatter"
+    },
+    {
+      "path": "./packages/security"
+    },
+    {
+      "path": "./packages/git"
+    }
+  ]
+}

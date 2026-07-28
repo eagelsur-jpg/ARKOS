@@ -2,10 +2,10 @@ import { RepositoryAnalyzer } from "../src";
 
 const analyzer = new RepositoryAnalyzer();
 
-console.log(
-  JSON.stringify(
-    analyzer.analyze(process.cwd()),
-    null,
-    2
-  )
-);
+try {
+  analyzer.analyze();
+} catch (error) {
+  console.error(
+    error instanceof Error ? error.message : error
+  );
+}

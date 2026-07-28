@@ -1,6 +1,7 @@
+#!/usr/bin/env node
 import { Command } from "commander";
-import { ArkosCore } from "../../../packages/core/src/core";
-import { loadWorkflow } from "../../../packages/workflow/src";
+import { ArkosCore } from "@arkos/core";
+import { loadWorkflow } from "@arkos/workflow";
 import { Brain } from "@arkos/brain";
 import { executePlan } from "@arkos/generator";
 

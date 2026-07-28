@@ -1,0 +1,17 @@
+{
+  "name": "@arkos/engine",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@arkos/brain": "*",
+    "@arkos/generator": "*",
+    "@arkos/output": "*",
+    "@arkos/task-runner": "*",
+    "@arkos/validator": "*"
+  }
+}

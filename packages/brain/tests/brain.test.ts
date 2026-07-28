@@ -3,12 +3,10 @@ import { Brain } from "../src";
 const brain = new Brain();
 
 const plan = brain.think({
-  action: "create",
-  resource: "service",
-  name: "payment",
+  intent: "Create payment service",
 });
 
-if (plan.metadata.templateCount <= 0) {
+if (!plan.metadata.knowledgeEnabled) {
   throw new Error("Knowledge was not consulted.");
 }
 

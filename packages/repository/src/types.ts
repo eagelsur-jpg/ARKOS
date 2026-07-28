@@ -1,21 +1,66 @@
-export interface PackageInfo {
+export interface RepositoryInfo {
+  root: string;
+  packageManager: string | null;
+  packages: WorkspacePackage[];
+}
+
+export interface WorkspacePackage {
   name: string;
   path: string;
   dependencies: string[];
 }
 
-export interface RepositorySummary {
-  root: string;
+export interface SourceFileSymbols {
+  file: string;
 
-  packages: string[];
+  imports: ImportSymbol[];
+  exports: ExportSymbol[];
 
-  apps: string[];
+  classes: ClassSymbol[];
+  interfaces: InterfaceSymbol[];
+  enums: EnumSymbol[];
 
-  docs: string[];
+  functions: FunctionSymbol[];
+  typeAliases: TypeAliasSymbol[];
+  variables: VariableSymbol[];
+}
 
-  packageManagers: string[];
+export interface ImportSymbol {
+  module: string;
+  named: string[];
+  defaultImport?: string;
+}
 
-  languages: string[];
+export interface ExportSymbol {
+  name: string;
+  kind: string;
+}
 
-  packageGraph: PackageInfo[];
+export interface ClassSymbol {
+  name: string;
+  extends?: string;
+  implements: string[];
+  methods: string[];
+}
+
+export interface InterfaceSymbol {
+  name: string;
+}
+
+export interface EnumSymbol {
+  name: string;
+}
+
+export interface FunctionSymbol {
+  name: string;
+  async: boolean;
+}
+
+export interface TypeAliasSymbol {
+  name: string;
+}
+
+export interface VariableSymbol {
+  name: string;
+  kind: "const" | "let" | "var";
 }

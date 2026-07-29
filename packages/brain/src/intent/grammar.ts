@@ -3,6 +3,7 @@ export const COMMAND_PREFIX = "arkos";
 export const SUPPORTED_ACTIONS = [
   "make",
   "generate",
+  "create",
 ];
 
 export function validateGrammar(tokens: string[]): void {

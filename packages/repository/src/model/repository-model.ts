@@ -1,8 +1,9 @@
 import { FileModel } from "./file-model";
 import { MetricsModel } from "./metrics-model";
 import { PackageModel } from "./package-model";
-import { RelationshipModel } from "./relationship-model";
+import { RelationshipKind, RelationshipModel } from "./relationship-model";
 import { SymbolModel } from "./symbol-model";
+import { DependencyGraphModel } from "./dependency-graph-model";
 
 export class RepositoryModel {
   constructor(
@@ -10,6 +11,7 @@ export class RepositoryModel {
     private readonly filesMap: ReadonlyMap<string, FileModel>,
     private readonly symbolsMap: ReadonlyMap<string, SymbolModel>,
     private readonly relationships: readonly RelationshipModel[],
+    private readonly dependencyGraphModel: DependencyGraphModel,
     private readonly metricsModel: MetricsModel
   ) {}
 
@@ -45,6 +47,10 @@ export class RepositoryModel {
     return this.relationships;
   }
 
+  dependencyGraph(): DependencyGraphModel {
+    return this.dependencyGraphModel;
+  }
+
   metrics(): MetricsModel {
     return this.metricsModel;
   }
@@ -63,5 +69,16 @@ export class RepositoryModel {
 
   relationshipCount(): number {
     return this.metricsModel.relationshipCount;
+  }
+
+  callersOf(symbol: string): readonly RelationshipModel[] {
+    return this.relationships.filter(
+      r => r.kind === RelationshipKind.CALLS &&
+      (r.to === symbol || r.to.endsWith(":" + symbol))
+    );
+  }
+
+  calleesOf(symbol: string): readonly RelationshipModel[] {
+    return this.relationships.filter(r => r.kind === RelationshipKind.CALLS && (r.from === symbol || r.from.endsWith(":" + symbol)) && !r.from.includes("node_modules") && !r.from.endsWith(".d.ts:" + symbol));
   }
 }

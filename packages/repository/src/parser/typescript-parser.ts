@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { ProjectContext } from "../semantic/project-context";
 
 import { LanguageParser } from "./language-parser";
 import { ParsedFile } from "./parsed-file";
@@ -16,15 +17,27 @@ import {
 } from "../model/relationship-model";
 
 export class TypeScriptParser implements LanguageParser {
+
+  constructor(
+    private readonly project?: ProjectContext
+  ) {}
+
   parse(file: string): ParsedFile {
     const source = fs.readFileSync(file, "utf8");
 
-    const sourceFile = ts.createSourceFile(
-      file,
-      source,
-      ts.ScriptTarget.Latest,
-      true
-    );
+    const sourceFile =
+      this.project?.getSourceFile(file) ??
+      ts.createSourceFile(
+        file,
+        source,
+        ts.ScriptTarget.Latest,
+        true
+      );
+
+    const normalizedFile = path
+      .relative(process.cwd(), file)
+      .split(path.sep)
+      .join("/");
 
     const symbols: SymbolModel[] = [];
     const relationships: RelationshipModel[] = [];
@@ -39,7 +52,7 @@ export class TypeScriptParser implements LanguageParser {
       name: string,
       kind: SymbolKind
     ) => {
-      const id = `${file}:${name}`;
+      const id = `${normalizedFile}:${name}`;
 
       symbolIds.push(id);
 
@@ -48,13 +61,13 @@ export class TypeScriptParser implements LanguageParser {
           id,
           name,
           kind,
-          file
+          normalizedFile
         )
       );
 
       relationships.push(
         new RelationshipModel(
-          file,
+          normalizedFile,
           id,
           RelationshipKind.DECLARES
         )
@@ -71,7 +84,7 @@ export class TypeScriptParser implements LanguageParser {
 
         relationships.push(
           new RelationshipModel(
-            file,
+            normalizedFile,
             moduleName,
             RelationshipKind.IMPORTS
           )
@@ -104,6 +117,36 @@ export class TypeScriptParser implements LanguageParser {
             }
           }
         }
+      }
+
+      if (
+        ts.isMethodDeclaration(node) &&
+        node.name &&
+        ts.isIdentifier(node.name)
+      ) {
+        const methodId = addSymbol(
+          node.name.text,
+          SymbolKind.METHOD
+        );
+
+        const walkCalls = (n: ts.Node): void => {
+          if (ts.isCallExpression(n)) {
+            const resolved =
+              (this.project?.resolveCall(n)?.split(":").pop()) ??
+              n.expression.getText(sourceFile).split(".").pop()!;
+
+            relationships.push(
+              new RelationshipModel(
+                methodId,
+                resolved,
+                RelationshipKind.CALLS
+              )
+            );
+          }
+          ts.forEachChild(n, walkCalls);
+        };
+
+        if (node.body) walkCalls(node.body);
       }
 
       if (
@@ -167,7 +210,7 @@ export class TypeScriptParser implements LanguageParser {
 
     return {
       file: new FileModel(
-        file,
+        normalizedFile,
         packageName,
         symbolIds
       ),

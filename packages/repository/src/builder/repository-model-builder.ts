@@ -5,7 +5,8 @@ import { MetricsModel } from "../model/metrics-model";
 import { PackageModel } from "../model/package-model";
 import { RepositoryModel } from "../model/repository-model";
 import { SymbolModel } from "../model/symbol-model";
-import { RelationshipModel } from "../model/relationship-model";
+import { RelationshipModel, RelationshipKind } from "../model/relationship-model";
+import { DependencyGraphModel } from "../model/dependency-graph-model";
 
 export class RepositoryModelBuilder {
   build(files: readonly ParsedFile[]): RepositoryModel {
@@ -15,6 +16,7 @@ export class RepositoryModelBuilder {
     const relationships: RelationshipModel[] = [];
 
     const packageFiles = new Map<string, string[]>();
+    const dependencyGraph = new DependencyGraphModel();
 
     for (const parsed of files) {
       fileMap.set(parsed.file.path, parsed.file);
@@ -44,7 +46,22 @@ export class RepositoryModelBuilder {
       );
     }
 
+
+    for (const rel of relationships) {
+      if (rel.kind !== RelationshipKind.IMPORTS) continue;
+      const m = /^@arkos\/([^\/]+)/.exec(rel.to);
+      if (!m) continue;
+      const target = m[1];
+
+      const src = fileMap.get(rel.from);
+      if (!src) continue;
+
+      dependencyGraph.add(src.packageName, target);
+    }
+
+
     const metrics = new MetricsModel(
+
       packages.size,
       fileMap.size,
       symbolMap.size,
@@ -56,6 +73,7 @@ export class RepositoryModelBuilder {
       fileMap,
       symbolMap,
       relationships,
+      dependencyGraph,
       metrics
     );
   }

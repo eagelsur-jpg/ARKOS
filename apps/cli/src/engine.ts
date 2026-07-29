@@ -1,4 +1,4 @@
-import { ArkosEngine } from "@arkos/engine";
+import { EnginePipeline } from "@arkos/engine";
 
 async function main(): Promise<void> {
   const request = process.argv.slice(2).join(" ").trim();
@@ -8,9 +8,9 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const engine = new ArkosEngine();
+  const pipeline = new EnginePipeline();
 
-  const result = await engine.execute(request);
+  const result = await pipeline.run(request);
 
   console.log("");
   console.log("Success:", result.success);

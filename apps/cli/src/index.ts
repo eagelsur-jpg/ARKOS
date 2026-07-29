@@ -1,16 +1,19 @@
 #!/usr/bin/env node
+
 import { Command } from "commander";
+import path from "node:path";
 import { ArkosCore } from "@arkos/core";
 import { loadWorkflow } from "@arkos/workflow";
 import { Brain } from "@arkos/brain";
 import { executePlan } from "@arkos/generator";
+import { RepositorySymbolIndex } from "@arkos/repository";
 
 const program = new Command();
 const core = new ArkosCore();
 
 program
   .name("arkos")
-  .version("0.1.0");
+  .version("0.2.0");
 
 program
   .command("doctor")
@@ -18,14 +21,25 @@ program
     const status = core.doctor();
 
     console.log("\n🚀 ARKOS Doctor\n");
-
     console.log(status.git ? "✓ Git" : "✗ Git");
     console.log(status.typescript ? "✓ TypeScript" : "✗ TypeScript");
     console.log(status.workspace ? "✓ Workspace" : "✗ Workspace");
     console.log(status.cli ? "✓ CLI" : "✗ CLI");
-
     console.log("");
     console.log(status.healthy ? "✅ System Healthy" : "❌ System Broken");
+  });
+
+program
+  .command("analyze [dir]")
+  .action((dir = ".") => {
+    const index = new RepositorySymbolIndex();
+    const result = index.build(path.resolve(process.cwd(), dir));
+
+    console.log("\n📦 Repository Analysis\n");
+    console.log("Packages:", result.packageCount());
+    console.log("Files:", result.fileCount());
+    console.log("Symbols:", result.symbolCount());
+    console.log("Relationships:", result.relationshipCount());
   });
 
 program
@@ -33,9 +47,7 @@ program
   .action((workflowName) => {
     const workflow = loadWorkflow(workflowName);
 
-    console.log("\n🚀 ARKOS\n");
-
-    console.log(`Loading workflow: ${workflow.name}\n`);
+    console.log(`\n🚀 ${workflow.name}\n`);
 
     for (const step of workflow.steps) {
       console.log(`▶ ${step}`);
@@ -58,5 +70,73 @@ program
 
     console.log(`\n✅ Generated ${resource}: ${name}`);
   });
+
+
+
+
+program
+  .command("graph")
+  .argument("<path>")
+  .action((root:string)=>{
+    const repo=new RepositorySymbolIndex().build(root);
+    const g=repo.dependencyGraph();
+
+    console.log("\n📦 Package Dependency Graph\n");
+
+    for(const pkg of g.packages()){
+      console.log(pkg);
+      for(const dep of g.dependencies(pkg)){
+        console.log(" ├── "+dep);
+      }
+      console.log();
+    }
+  });
+
+
+
+program
+  .command("callers")
+  .argument("<symbol>")
+  .argument("[root]", ".")
+  .action((symbol:string,root:string)=>{
+    const repo=new RepositorySymbolIndex().build(root);
+    console.log("DEBUG symbol =", JSON.stringify(symbol));
+const callers=repo.callersOf(symbol);
+console.log("DEBUG found =", callers.length);
+
+    console.log(`\n📥 Callers of ${symbol}\n`);
+
+    if(!callers.length){
+      console.log("No callers found.");
+      return;
+    }
+
+    for(const r of callers){
+      console.log(r.from);
+    }
+  });
+
+program
+  .command("callees")
+  .argument("<symbol>")
+  .argument("[root]", ".")
+  .action((symbol:string,root:string)=>{
+    const repo=new RepositorySymbolIndex().build(root);
+    console.log("DEBUG symbol =", JSON.stringify(symbol));
+const callees=repo.calleesOf(symbol);
+console.log("DEBUG found =", callees.length);
+
+    console.log(`\n📤 Callees of ${symbol}\n`);
+
+    if(!callees.length){
+      console.log("No callees found.");
+      return;
+    }
+
+    for(const r of callees){
+      console.log(r.to);
+    }
+  });
+
 
 program.parse();

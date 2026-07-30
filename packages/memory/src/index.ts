@@ -1,6 +1,7 @@
 export * from "./storage/index.js";
 export * from "./api.js";
 export * from "./persistence.js";
+export * from "./events.js";
 
 export interface MemoryEntry {
   id: string;

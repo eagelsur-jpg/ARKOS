@@ -45,3 +45,4 @@ export class MemoryEngine {
 
 export const memory = new MemoryEngine();export * from "./ttl/index.js";
 export * from "./search/index.js";
+export * from "./agent/index.js";

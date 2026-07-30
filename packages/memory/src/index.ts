@@ -1,5 +1,6 @@
 export * from "./storage/index.js";
 export * from "./api.js";
+export * from "./persistence.js";
 
 export interface MemoryEntry {
   id: string;
@@ -10,7 +11,7 @@ export interface MemoryEntry {
 }
 
 export class MemoryEngine {
-  private readonly store = new Map<string, MemoryEntry>();
+  readonly store = new Map<string, MemoryEntry>();
 
   set(key: string, value: unknown): void {
     const now = new Date();

@@ -43,4 +43,4 @@ export class MemoryEngine {
   }
 }
 
-export const memory = new MemoryEngine();
+export const memory = new MemoryEngine();export * from "./ttl/index.js";

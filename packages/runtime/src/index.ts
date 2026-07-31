@@ -5,6 +5,7 @@ import { Linter } from "@arkos/linter";
 import { SecurityScanner } from "@arkos/security";
 import { TestRunner } from "@arkos/test-runner";
 import { RuntimePipeline } from "./pipeline/index.js";
+import { defaultStages } from "./stages/index.js";
 
 export interface ExecutionContext {
   id: string;
@@ -49,6 +50,7 @@ export class Runtime {
     const started = Date.now();
 
     const pipeline = new RuntimePipeline();
+    for (const stage of defaultStages) pipeline.add(stage);
 
     const context: ExecutionContext = {
       id: crypto.randomUUID(),

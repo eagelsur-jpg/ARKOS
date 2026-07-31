@@ -4,6 +4,7 @@ import { Git } from "@arkos/git";
 import { Linter } from "@arkos/linter";
 import { SecurityScanner } from "@arkos/security";
 import { TestRunner } from "@arkos/test-runner";
+import { RuntimePipeline } from "./pipeline/index.js";
 
 export interface ExecutionContext {
   id: string;
@@ -23,6 +24,8 @@ export interface RuntimeReport {
   durationMs: number;
   context: ExecutionContext;
 }
+
+export { RuntimePipeline } from "./pipeline/index.js";
 
 export interface RuntimeHook {
   beforeRun?(context: ExecutionContext): Promise<void> | void;
@@ -45,6 +48,8 @@ export class Runtime {
   ): Promise<RuntimeReport> {
     const started = Date.now();
 
+    const pipeline = new RuntimePipeline();
+
     const context: ExecutionContext = {
       id: crypto.randomUUID(),
       startedAt: new Date(),
@@ -55,6 +60,8 @@ export class Runtime {
     for (const hook of this.hooks) {
       await hook.beforeRun?.(context);
     }
+
+    await pipeline.run(context);
 
     const compile = new Compiler().compile();
     const lint = new Linter().run();

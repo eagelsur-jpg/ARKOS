@@ -6,6 +6,7 @@ import { SecurityScanner } from "@arkos/security";
 import { TestRunner } from "@arkos/test-runner";
 import { RuntimePipeline } from "./pipeline/index.js";
 import { defaultStages } from "./stages/index.js";
+import { PluginManager } from "./plugin/index.js";
 
 export interface ExecutionContext {
   id: string;
@@ -49,15 +50,22 @@ export class Runtime {
   ): Promise<RuntimeReport> {
     const started = Date.now();
 
+    const plugins = new PluginManager();
+
     const pipeline = new RuntimePipeline();
     for (const stage of defaultStages) pipeline.add(stage);
+    for (const stage of plugins.getStages()) pipeline.add(stage);
+    for (const hook of plugins.getHooks()) this.use(hook);
 
     const context: ExecutionContext = {
+
       id: crypto.randomUUID(),
       startedAt: new Date(),
       metadata,
       memory: new Map(),
     };
+
+    await plugins.setup(context);
 
     for (const hook of this.hooks) {
       await hook.beforeRun?.(context);

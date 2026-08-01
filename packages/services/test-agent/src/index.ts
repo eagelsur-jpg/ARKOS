@@ -1,5 +1,3 @@
-export class Test-agentService {
-
+export class TestAgentService {
   constructor() {}
-
 }

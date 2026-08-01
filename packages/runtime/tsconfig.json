@@ -6,5 +6,13 @@
   },
   "include": [
     "src/**/*.ts"
+  ],
+  "references": [
+    { "path": "../compiler" },
+    { "path": "../formatter" },
+    { "path": "../git" },
+    { "path": "../linter" },
+    { "path": "../security" },
+    { "path": "../test-runner" }
   ]
 }

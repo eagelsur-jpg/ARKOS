@@ -5,16 +5,9 @@ async function main(): Promise<void> {
 
   const report = await runtime.execute();
 
-  console.log("");
-  console.log("========== RUNTIME ==========");
-  console.log("Success :", report.success);
-  console.log("Compile :", report.compile);
-  console.log("Time    :", report.durationMs, "ms");
-  console.log("=============================");
+  console.dir(report, { depth: null });
 
-  if (!report.success) {
-    process.exit(1);
-  }
+  process.exit(report.success ? 0 : 1);
 }
 
 main().catch(error => {

@@ -6,5 +6,11 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc"
+  },
+  "dependencies": {
+    "@arkos/brain": "*",
+    "@arkos/output": "*",
+    "@arkos/templates": "*",
+    "@arkos/validator": "*"
   }
 }

@@ -11,6 +11,7 @@
     "@arkos/brain": "*",
     "@arkos/generator": "*",
     "@arkos/output": "*",
+    "@arkos/runtime": "*",
     "@arkos/task-runner": "*",
     "@arkos/validator": "*"
   }

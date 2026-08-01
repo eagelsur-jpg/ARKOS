@@ -6,5 +6,11 @@
   },
   "include": [
     "src/**/*.ts"
+  ],
+  "references": [
+    { "path": "../brain" },
+    { "path": "../output" },
+    { "path": "../templates" },
+    { "path": "../validator" }
   ]
 }

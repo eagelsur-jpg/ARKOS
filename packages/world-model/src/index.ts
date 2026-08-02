@@ -36,11 +36,15 @@ export class RepositoryObserver {
 
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir)) {
-        const full = path.join(dir, entry);
-
-        if (entry === "node_modules" || entry === "dist" || entry.startsWith(".")) {
+        if (
+          entry === "node_modules" ||
+          entry === "dist" ||
+          entry.startsWith(".git")
+        ) {
           continue;
         }
+
+        const full = path.join(dir, entry);
 
         if (fs.statSync(full).isDirectory()) {
           walk(full);
@@ -52,12 +56,30 @@ export class RepositoryObserver {
 
     walk(root);
 
+    const technologies: Technology[] = [];
+
+    if (fs.existsSync(path.join(root, "tsconfig.json"))) {
+      technologies.push({ name: "TypeScript" });
+    }
+
+    if (fs.existsSync(path.join(root, "pnpm-workspace.yaml"))) {
+      technologies.push({ name: "pnpm" });
+    }
+
+    if (fs.existsSync(path.join(root, "package-lock.json"))) {
+      technologies.push({ name: "npm" });
+    }
+
+    if (fs.existsSync(path.join(root, ".git"))) {
+      technologies.push({ name: "Git" });
+    }
+
     return {
       identity: {
         name: path.basename(root),
         root
       },
-      technologies: [],
+      technologies,
       packages,
       files,
       health: {

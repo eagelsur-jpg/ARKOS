@@ -57,6 +57,20 @@ program
     console.log("🎉 Workflow completed");
   });
 
+
+program
+  .command("ask <goal>")
+  .action(async (goal) => {
+    const brain = new Brain();
+
+    const result = await brain.reason({
+      goal,
+    });
+
+    console.log("\n🧠 Brain Reasoning\n");
+    console.log(JSON.stringify(result.plan, null, 2));
+  });
+
 program
   .command("make <resource> <name>")
   .action(async (resource, name) => {

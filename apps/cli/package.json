@@ -15,6 +15,7 @@
     "@arkos/workflow": "*",
     "@arkos/engine": "*",
     "@arkos/brain": "*",
-    "@arkos/generator": "*"
+    "@arkos/generator": "*",
+    "@arkos/orchestrator": "*"
   }
 }

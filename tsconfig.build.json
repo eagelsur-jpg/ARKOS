@@ -66,6 +66,9 @@
     },
     {
       "path": "./apps/cli"
+    },
+    {
+      "path": "packages/world-model"
     }
   ]
 }

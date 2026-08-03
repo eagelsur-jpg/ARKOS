@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { buildProjectGraph } from "./project-graph";
 
 export interface ProjectIdentity {
   name: string;
@@ -26,11 +27,8 @@ export class RepositoryObserver {
   async observe(root: string): Promise<WorldModel> {
     const packagesDir = path.join(root, "packages");
 
-    const packages = fs.existsSync(packagesDir)
-      ? fs.readdirSync(packagesDir).filter((p) =>
-          fs.statSync(path.join(packagesDir, p)).isDirectory()
-        )
-      : [];
+    const graph = buildProjectGraph(root);
+    const packages = graph.packages.map(p => p.name);
 
     const files: string[] = [];
 

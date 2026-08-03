@@ -89,3 +89,5 @@ export class RepositoryObserver {
     };
   }
 }
+
+export * from "./project-graph";

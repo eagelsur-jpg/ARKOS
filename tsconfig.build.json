@@ -5,6 +5,9 @@
       "path": "./packages/memory"
     },
     {
+      "path": "./packages/world-model"
+    },
+    {
       "path": "./packages/brain"
     },
     {
@@ -69,6 +72,9 @@
     },
     {
       "path": "packages/world-model"
+    },
+    {
+      "path": "./packages/planner"
     }
   ]
 }

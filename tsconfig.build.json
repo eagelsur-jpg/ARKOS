@@ -84,6 +84,9 @@
     },
     {
       "path": "./packages/learning"
+    },
+    {
+      "path": "./packages/memory-engine"
     }
   ]
 }

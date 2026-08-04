@@ -1,6 +1,9 @@
 import { Knowledge } from "@arkos/knowledge";
 import { RepositoryObserver } from "../../world-model/src";
 import { createPlan } from "./planner";
+import { understand } from "./understand";
+import { reason } from "./reason";
+import { createPlanningContext } from "./planner-v2";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
 export class Brain implements BrainEngine {
@@ -9,6 +12,23 @@ export class Brain implements BrainEngine {
 
   async reason(input: BrainGoal): Promise<BrainResult> {
     const world = await this.observer.observe(process.cwd());
+    const understanding = understand(world);
+    const reasoning = reason(
+      {
+        intent: input.goal,
+        context: input.context
+      },
+      understanding
+    );
+
+    createPlanningContext(
+      {
+        intent: input.goal,
+        context: input.context
+      },
+      understanding,
+      reasoning
+    );
 
     return {
       plan: createPlan(
@@ -16,7 +36,9 @@ export class Brain implements BrainEngine {
           intent: input.goal,
           context: {
             ...input.context,
-            world
+            world,
+            understanding,
+            reasoning
           },
         },
         this.knowledge

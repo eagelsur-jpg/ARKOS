@@ -78,6 +78,9 @@
     },
     {
       "path": "./packages/executor"
+    },
+    {
+      "path": "./packages/reflection"
     }
   ]
 }

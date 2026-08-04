@@ -6,3 +6,5 @@ export * from "./plan";
 export * from "./intent";
 
 export * from "./understand";
+
+export * from "./reason";

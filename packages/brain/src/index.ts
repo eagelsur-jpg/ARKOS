@@ -8,3 +8,5 @@ export * from "./intent";
 export * from "./understand";
 
 export * from "./reason";
+
+export * from "./planner-v2";

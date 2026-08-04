@@ -1,16 +1,23 @@
 import { Knowledge } from "@arkos/knowledge";
+import { RepositoryObserver } from "../../world-model/src";
 import { createPlan } from "./planner";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
 export class Brain implements BrainEngine {
   private readonly knowledge = new Knowledge();
+  private readonly observer = new RepositoryObserver();
 
   async reason(input: BrainGoal): Promise<BrainResult> {
+    const world = await this.observer.observe(process.cwd());
+
     return {
       plan: createPlan(
         {
           intent: input.goal,
-          context: input.context,
+          context: {
+            ...input.context,
+            world
+          },
         },
         this.knowledge
       ),

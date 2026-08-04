@@ -4,11 +4,13 @@ import { createPlan } from "./planner";
 import { understand } from "./understand";
 import { reason } from "./reason";
 import { createPlanningContext } from "./planner-v2";
+import { ArkosPlanner } from "../../planner/src";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
 export class Brain implements BrainEngine {
   private readonly knowledge = new Knowledge();
   private readonly observer = new RepositoryObserver();
+  private readonly planner = new ArkosPlanner();
 
   async reason(input: BrainGoal): Promise<BrainResult> {
     const world = await this.observer.observe(process.cwd());
@@ -21,7 +23,7 @@ export class Brain implements BrainEngine {
       understanding
     );
 
-    createPlanningContext(
+    const planning = createPlanningContext(
       {
         intent: input.goal,
         context: input.context
@@ -29,6 +31,14 @@ export class Brain implements BrainEngine {
       understanding,
       reasoning
     );
+
+    this.planner.createPlan({
+      goal: input.goal,
+      strategy: reasoning.strategy,
+      world,
+      understanding,
+      reasoning
+    });
 
     return {
       plan: createPlan(

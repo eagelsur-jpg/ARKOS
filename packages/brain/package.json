@@ -9,6 +9,8 @@
     "test": "echo \"Brain tests coming soon\""
   },
   "dependencies": {
-    "@arkos/knowledge": "*"
+    "@arkos/knowledge": "*",
+    "@arkos/world-model": "*",
+    "@arkos/planner": "*"
   }
 }

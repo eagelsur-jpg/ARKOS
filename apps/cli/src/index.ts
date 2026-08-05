@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ArkosCore } from "@arkos/core";
 import { loadWorkflow } from "@arkos/workflow";
-import { Brain, traceEntity } from "@arkos/brain";
+import { Brain, traceEntity, think } from "@arkos/brain";
 import { executePlan } from "@arkos/generator";
 import { RepositorySymbolIndex } from "@arkos/repository";
 
@@ -537,6 +537,45 @@ program
 
     console.log("\nArchitecture layer\n");
     console.log(trace.architectureLayer);
+  });
+
+program
+  .command("think")
+  .action(async () => {
+    const brain = new Brain();
+    const understanding = await brain.inspect();
+    const result = think(understanding);
+
+    console.log("\n🧠 ARKOS Think\n");
+
+    console.log("Top Improvement\n");
+    console.log(result.topImprovement);
+
+    console.log("\nReason\n");
+    console.log(result.reason);
+
+    console.log("\nEstimated Impact\n");
+    console.log(result.estimatedImpact);
+
+    console.log("\nEstimated Risk\n");
+    console.log(result.estimatedRisk);
+
+    console.log("\nSuggested Refactor\n");
+    if (result.suggestedRefactor.length) {
+      result.suggestedRefactor.forEach((step, i) => console.log(`${i + 1}. ${step}`));
+    } else {
+      console.log("✓ none");
+    }
+
+    console.log("\nExpected Benefits\n");
+    if (result.expectedBenefits.length) {
+      result.expectedBenefits.forEach(benefit => console.log(`- ${benefit}`));
+    } else {
+      console.log("✓ none");
+    }
+
+    console.log("\nConfidence\n");
+    console.log(`${result.confidence}%`);
   });
 
 program

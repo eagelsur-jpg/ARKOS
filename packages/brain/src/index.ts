@@ -12,3 +12,5 @@ export * from "./reason";
 export * from "./planner-v2";
 
 export * from "./trace";
+
+export * from "./think";

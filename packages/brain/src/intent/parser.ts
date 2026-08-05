@@ -45,8 +45,8 @@ export function parseIntent(input: string): Intent {
   const words = tokenize(input);
 
   const action =
-    words[0] === "build" || words[0] === "create"
-      ? "make"
+    words[0] === "modify"
+      ? "modify"
       : "make";
 
   const { resource, name } = resolveResourceAndName(words);

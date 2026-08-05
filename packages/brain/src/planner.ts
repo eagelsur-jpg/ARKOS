@@ -35,6 +35,39 @@ export function createPlan(
 
   const basePath = `packages/${pluralizeResource(intent.resource)}/${intent.name}`;
 
+  if (intent.action === "modify") {
+    return {
+      id: randomUUID(),
+      goal: request.intent,
+      resource: intent.resource,
+      name: intent.name,
+      metadata: {
+        createdAt: new Date(),
+        version: 2,
+        knowledgeEnabled: true,
+      },
+      status: "ready",
+      tasks: [
+        {
+          id: randomUUID(),
+          type: ActionType.UPDATE_FILE,
+          payload: {
+            output: `${basePath}/index.ts`,
+          },
+          dependsOn: [],
+          status: "pending",
+        },
+        {
+          id: randomUUID(),
+          type: ActionType.VALIDATE,
+          payload: {},
+          dependsOn: [],
+          status: "pending",
+        }
+      ]
+    };
+  }
+
   const generateFileTasks = filesForResource(intent.resource, intent.name).map(file => ({
     id: randomUUID(),
     type: ActionType.GENERATE_FILE,

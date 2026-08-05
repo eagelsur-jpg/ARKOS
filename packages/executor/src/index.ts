@@ -29,7 +29,6 @@ interface ExecutableTask {
 
 interface ExecutablePlan {
   tasks: ExecutableTask[];
-  goal?: string;
 }
 
 const HEALTH_METHOD_MARKER = "health(): string";
@@ -180,11 +179,10 @@ export class ArkosExecutor {
   async execute(plan: unknown): Promise<ExecutionResult> {
     const executablePlan = plan as ExecutablePlan;
     const tasks = executablePlan.tasks ?? [];
-    const isModifyGoal = /^modify\b/i.test(String(executablePlan.goal ?? "").trim());
     const results: ExecutedTaskStatus[] = [];
 
     for (const task of tasks) {
-      const result = this.runTask(task, tasks, isModifyGoal);
+      const result = this.runTask(task, tasks);
       results.push(result);
       task.status = result.status;
     }
@@ -193,7 +191,7 @@ export class ArkosExecutor {
 
     const resultById = new Map(results.map(result => [result.id, result]));
     const outputOf = (task: ExecutableTask): string => String(task.payload.output ?? "");
-    const fileTasks = tasks.filter(task => task.type === "GENERATE_FILE");
+    const fileTasks = tasks.filter(task => task.type === "GENERATE_FILE" || task.type === "UPDATE_FILE");
 
     const filesWithOutcome = (outcome: ReturnType<typeof outcomeOf>): string[] =>
       fileTasks
@@ -218,13 +216,15 @@ export class ArkosExecutor {
     };
   }
 
-  private runTask(task: ExecutableTask, allTasks: ExecutableTask[], isModifyGoal: boolean): ExecutedTaskStatus {
+  private runTask(task: ExecutableTask, allTasks: ExecutableTask[]): ExecutedTaskStatus {
     try {
       switch (task.type) {
         case "CREATE_DIRECTORY":
           return this.createDirectory(task);
         case "GENERATE_FILE":
-          return this.generateFile(task, isModifyGoal);
+          return this.generateFile(task);
+        case "UPDATE_FILE":
+          return this.updateFile(task);
         case "REGISTER_EXPORT":
           return this.registerExport(task, allTasks);
         case "VALIDATE":
@@ -260,16 +260,12 @@ export class ArkosExecutor {
     };
   }
 
-  private generateFile(task: ExecutableTask, isModifyGoal: boolean): ExecutedTaskStatus {
+  private generateFile(task: ExecutableTask): ExecutedTaskStatus {
     const outputPath = String(task.payload.output);
     const template = String(task.payload.template ?? "module");
     const target = path.resolve(process.cwd(), outputPath);
 
     fs.mkdirSync(path.dirname(target), { recursive: true });
-
-    if (isModifyGoal && path.basename(outputPath) === "index.ts") {
-      return this.modifyIndexFile(task, target);
-    }
 
     if (fs.existsSync(target)) {
       return {
@@ -292,7 +288,10 @@ export class ArkosExecutor {
     };
   }
 
-  private modifyIndexFile(task: ExecutableTask, target: string): ExecutedTaskStatus {
+  private updateFile(task: ExecutableTask): ExecutedTaskStatus {
+    const outputPath = String(task.payload.output);
+    const target = path.resolve(process.cwd(), outputPath);
+
     if (!fs.existsSync(target)) {
       return {
         id: task.id,

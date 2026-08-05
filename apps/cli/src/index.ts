@@ -69,6 +69,10 @@ program
 
     console.log("\n🧠 Brain Reasoning\n");
     console.log(JSON.stringify(result.plan, null, 2));
+
+    console.log("\n⚙️  Execution\n");
+    console.log(result.execution?.success ? "✓ Success" : "✗ Failed");
+    console.log(result.execution?.message ?? "No execution result.");
   });
 
 program

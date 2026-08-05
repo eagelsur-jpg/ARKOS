@@ -11,6 +11,7 @@
   "dependencies": {
     "@arkos/knowledge": "workspace:*",
     "@arkos/world-model": "workspace:*",
-    "@arkos/planner": "workspace:*"
+    "@arkos/planner": "workspace:*",
+    "@arkos/executor": "workspace:*"
   }
 }

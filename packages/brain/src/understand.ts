@@ -1,4 +1,5 @@
 import type { ProjectMap, WorldModel } from "@arkos/world-model";
+import { computeArchitectureHealth, ArchitectureHealth } from "./architecture-health";
 
 export interface ProjectUnderstanding {
   projectName: string;
@@ -9,6 +10,7 @@ export interface ProjectUnderstanding {
   packageCount: number;
   fileCount: number;
   projectMap: ProjectMap;
+  architectureHealth: ArchitectureHealth;
   summary: string;
 }
 
@@ -29,6 +31,7 @@ export function understand(world: WorldModel): ProjectUnderstanding {
     packageCount: world.structure.packageDirs.length,
     fileCount: world.structure.fileCount,
     projectMap: world.projectMap,
+    architectureHealth: computeArchitectureHealth(world.projectMap),
     summary:
       `${world.projectName} is a ${world.projectMap.architecture} managed with ${world.packageManager}, ` +
       `containing ${world.structure.packageDirs.length} packages and ${world.structure.fileCount} files. ` +

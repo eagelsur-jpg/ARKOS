@@ -286,6 +286,16 @@ program
         console.log(`Folders: ${stat.folders}`);
       });
     }
+
+    console.log("\nArchitecture Health\n");
+    console.log(`Score: ${understanding.architectureHealth.score}`);
+    console.log(`Grade: ${understanding.architectureHealth.grade}`);
+    console.log("\nFindings\n");
+    if (!understanding.architectureHealth.findings.length) {
+      console.log("✓ none");
+    } else {
+      understanding.architectureHealth.findings.forEach(finding => console.log(`• ${finding}`));
+    }
   });
 
 

@@ -344,6 +344,16 @@ program
         });
       }
     }
+
+    console.log("\nTechnical Debt\n");
+    if (!understanding.technicalDebt.findings.length) {
+      console.log("✓ none");
+    } else {
+      understanding.technicalDebt.findings.forEach(finding => {
+        console.log(`${finding.package} [${finding.category}]`);
+        console.log(`  └── ${finding.detail}`);
+      });
+    }
   });
 
 

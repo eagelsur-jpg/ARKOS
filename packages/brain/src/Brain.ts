@@ -9,6 +9,7 @@ import { ArkosExecutor } from "@arkos/executor";
 import { ArkosReflection } from "@arkos/reflection";
 import { ArkosLearning } from "@arkos/learning";
 import { validateExecution } from "./validate";
+import { loadPreviousLessons, storeLearningReport } from "./memory";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
 export class Brain implements BrainEngine {
@@ -20,6 +21,8 @@ export class Brain implements BrainEngine {
   private readonly learning = new ArkosLearning();
 
   async reason(input: BrainGoal): Promise<BrainResult> {
+    const previousLessons = loadPreviousLessons();
+
     const world = await this.observer.observe(process.cwd());
     const understanding = understand(world);
     const reasoning = reason(
@@ -72,6 +75,8 @@ export class Brain implements BrainEngine {
 
     const learning = this.learning.learn(reflection);
 
+    storeLearningReport(learning);
+
     return {
       plan,
       confidence: 1,
@@ -79,7 +84,8 @@ export class Brain implements BrainEngine {
       execution,
       validation,
       reflection,
-      learning
+      learning,
+      previousLessons
     };
   }
 

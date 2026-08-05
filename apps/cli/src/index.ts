@@ -100,6 +100,13 @@ program
     console.log(`Lessons learned: ${result.learning?.lessonsLearned.join("; ")}`);
     console.log(`Repeated failures: ${result.learning?.repeatedFailures.length ? result.learning.repeatedFailures.join("; ") : "none"}`);
     console.log(`Recommendations: ${result.learning?.recommendations.join("; ")}`);
+
+    if (result.previousLessons?.length) {
+      console.log("\nPrevious lessons applied:\n");
+      result.previousLessons.forEach((lesson, i) => {
+        console.log(`${i + 1}. ${lesson.lessonsLearned.join("; ")}`);
+      });
+    }
   });
 
 program

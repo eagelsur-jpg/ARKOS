@@ -16,6 +16,7 @@ export interface BrainResult {
   validation?: ValidationResult;
   reflection?: ReflectionReport;
   learning?: LearningReport;
+  previousLessons?: LearningReport[];
 }
 
 export interface BrainEngine {

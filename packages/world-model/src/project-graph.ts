@@ -168,21 +168,16 @@ function findCircularDependencies(graph: Record<string, string[]>): string[][] {
 
 function findOrphanPackages(nodes: PackageNode[]): string[] {
   const packageNodes = nodes.filter(n => n.kind === "package");
-  const appNodes = nodes.filter(n => n.kind === "app");
 
-  const reachable = new Set<string>();
-  const queue = appNodes.flatMap(app => app.dependencies);
-
-  while (queue.length) {
-    const name = queue.shift()!;
-    if (reachable.has(name)) continue;
-    reachable.add(name);
-    const node = packageNodes.find(p => p.name === name);
-    if (node) queue.push(...node.dependencies);
+  const dependedOn = new Set<string>();
+  for (const node of packageNodes) {
+    for (const dep of node.dependencies) {
+      dependedOn.add(dep);
+    }
   }
 
   return packageNodes
-    .filter(node => !reachable.has(node.name))
+    .filter(node => !dependedOn.has(node.name))
     .map(node => node.name)
     .sort();
 }

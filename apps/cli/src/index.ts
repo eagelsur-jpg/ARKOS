@@ -220,6 +220,13 @@ program
         console.log("");
       });
     }
+
+    console.log("\nOrphan Packages\n");
+    if (!projectMap.orphanPackages.length) {
+      console.log("✓ none");
+    } else {
+      projectMap.orphanPackages.forEach(name => console.log(`- @arkos/${name}`));
+    }
   });
 
 

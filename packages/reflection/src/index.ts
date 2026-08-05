@@ -4,6 +4,9 @@ export interface ReflectionReport {
   tasksCompleted: number;
   tasksFailed: number;
   generatedFiles: string[];
+  createdFiles: string[];
+  skippedFiles: string[];
+  failedFiles: string[];
   executionTime: number;
   confidenceScore: number;
   improvementSuggestions: string[];
@@ -22,6 +25,9 @@ interface ReflectablePlan {
 interface ReflectableExecution {
   success: boolean;
   message: string;
+  createdFiles: string[];
+  skippedFiles: string[];
+  failedFiles: string[];
 }
 
 interface ReflectableValidation {
@@ -83,6 +89,9 @@ export class ArkosReflection {
       tasksCompleted,
       tasksFailed,
       generatedFiles,
+      createdFiles: input.execution.createdFiles,
+      skippedFiles: input.execution.skippedFiles,
+      failedFiles: input.execution.failedFiles,
       executionTime: input.executionTime,
       confidenceScore,
       improvementSuggestions

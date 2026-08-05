@@ -4,7 +4,7 @@ import path from "node:path";
 export interface ExecutedTaskStatus {
   id: string;
   type: string;
-  status: "completed" | "failed";
+  status: "completed" | "failed" | "skipped";
   message: string;
 }
 
@@ -12,6 +12,9 @@ export interface ExecutionResult {
   success: boolean;
   message: string;
   tasks: ExecutedTaskStatus[];
+  createdFiles: string[];
+  skippedFiles: string[];
+  failedFiles: string[];
 }
 
 interface ExecutableTask {
@@ -171,12 +174,29 @@ export class ArkosExecutor {
       task.status = result.status;
     }
 
-    const success = results.every(result => result.status === "completed");
+    const success = results.every(result => result.status === "completed" || result.status === "skipped");
+
+    const resultById = new Map(results.map(result => [result.id, result]));
+    const outputOf = (task: ExecutableTask): string => String(task.payload.output ?? "");
+    const fileTasks = tasks.filter(task => task.type === "GENERATE_FILE");
+
+    const createdFiles = fileTasks
+      .filter(task => resultById.get(task.id)?.status === "completed")
+      .map(outputOf);
+    const skippedFiles = fileTasks
+      .filter(task => resultById.get(task.id)?.status === "skipped")
+      .map(outputOf);
+    const failedFiles = fileTasks
+      .filter(task => resultById.get(task.id)?.status === "failed")
+      .map(outputOf);
 
     return {
       success,
       message: success ? "Execution completed." : "One or more tasks failed.",
-      tasks: results
+      tasks: results,
+      createdFiles,
+      skippedFiles,
+      failedFiles
     };
   }
 
@@ -229,9 +249,16 @@ export class ArkosExecutor {
 
     fs.mkdirSync(path.dirname(target), { recursive: true });
 
-    if (!fs.existsSync(target)) {
-      fs.writeFileSync(target, contentFor(template, outputPath), "utf8");
+    if (fs.existsSync(target)) {
+      return {
+        id: task.id,
+        type: task.type,
+        status: "skipped",
+        message: `SKIPPED_ALREADY_EXISTS: ${target}`
+      };
     }
+
+    fs.writeFileSync(target, contentFor(template, outputPath), "utf8");
 
     return {
       id: task.id,

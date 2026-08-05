@@ -54,7 +54,7 @@ export function validateExecution(
       continue;
     }
 
-    if (producesFile(task) && fs.statSync(path).size === 0) {
+    if (producesFile(task) && task.status === "completed" && fs.statSync(path).size === 0) {
       invalidOutputs.push(path);
     }
   }

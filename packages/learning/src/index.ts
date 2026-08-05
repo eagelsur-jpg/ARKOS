@@ -17,6 +17,7 @@ interface ReflectableReport {
   confidenceScore: number;
   improvementSuggestions: string[];
   generatedFiles: string[];
+  skippedFiles: string[];
 }
 
 export class ArkosLearning {
@@ -45,6 +46,10 @@ export class ArkosLearning {
       lessonsLearned.push(
         `Multi-file generation produced ${reflection.generatedFiles.length} files: ${reflection.generatedFiles.join(", ")}.`
       );
+    }
+
+    if (reflection.skippedFiles.length > 0) {
+      lessonsLearned.push("Existing implementation preserved.");
     }
 
     if (reflection.tasksFailed > 0) {

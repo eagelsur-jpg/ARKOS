@@ -73,6 +73,9 @@ program
     console.log("\n⚙️  Execution\n");
     console.log(result.execution?.success ? "✓ Success" : "✗ Failed");
     console.log(result.execution?.message ?? "No execution result.");
+    console.log(`Created: ${result.execution?.createdFiles.join(", ") || "none"}`);
+    console.log(`Skipped: ${result.execution?.skippedFiles.join(", ") || "none"}`);
+    console.log(`Failed: ${result.execution?.failedFiles.join(", ") || "none"}`);
 
     console.log("\n🔎 Validation\n");
     console.log(result.validation?.valid ? "✓ Valid" : "✗ Invalid");
@@ -92,6 +95,7 @@ program
     console.log(`Tasks completed: ${result.reflection?.tasksCompleted ?? 0}`);
     console.log(`Tasks failed: ${result.reflection?.tasksFailed ?? 0}`);
     console.log(`Generated files: ${result.reflection?.generatedFiles.join(", ") || "none"}`);
+    console.log(`Skipped files: ${result.reflection?.skippedFiles.join(", ") || "none"}`);
     console.log(`Execution time: ${result.reflection?.executionTime ?? 0}ms`);
     console.log(`Confidence score: ${result.reflection?.confidenceScore ?? 0}`);
     console.log(`Improvement suggestions: ${result.reflection?.improvementSuggestions.join("; ")}`);

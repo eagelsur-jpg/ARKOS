@@ -30,11 +30,19 @@ export function reason(
     strategy = "modify";
   }
 
+  const stack = understanding.languages.length
+    ? understanding.languages.join(", ")
+    : "no detected languages";
+
+  const frameworkNote = understanding.frameworks.length
+    ? ` using ${understanding.frameworks.join(", ")}`
+    : "";
+
   return {
     strategy,
     explanation:
       `Strategy: ${strategy}. ` +
-      `Project '${understanding.projectName}' contains ` +
-      `${understanding.packageCount} packages.`
+      `Project '${understanding.projectName}' is a ${understanding.workspaceType} ` +
+      `(${understanding.packageCount} packages) written in ${stack}${frameworkNote}.`
   };
 }

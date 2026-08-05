@@ -35,11 +35,28 @@ function classNameFor(segment: string): string {
   return name || "Module";
 }
 
+function functionNameFor(segment: string): string {
+  const className = classNameFor(segment);
+
+  return className.charAt(0).toLowerCase() + className.slice(1);
+}
+
 function moduleSource(template: string, outputPath: string): string {
   const moduleName = path.basename(path.dirname(outputPath));
-  const className = classNameFor(moduleName);
 
-  return `export class ${className} {\n  readonly kind = "${template}";\n\n  constructor() {}\n}\n`;
+  switch (template) {
+    case "repository":
+      return `export class ${classNameFor(moduleName)}Repository {}\n`;
+    case "controller":
+      return `export class ${classNameFor(moduleName)}Controller {}\n`;
+    case "agent":
+      return `export class ${classNameFor(moduleName)}Agent {}\n`;
+    case "middleware":
+      return `export function ${functionNameFor(moduleName)}Middleware() {}\n`;
+    case "service":
+    default:
+      return `export class ${classNameFor(moduleName)}Service {}\n`;
+  }
 }
 
 export class ArkosExecutor {

@@ -32,6 +32,11 @@ export interface DeadExport {
   export: string;
 }
 
+export interface EntryPointEntry {
+  package: string;
+  files: string[];
+}
+
 export interface ProjectMap {
   packages: PackageNode[];
   dependencyGraph: Record<string, string[]>;
@@ -44,6 +49,7 @@ export interface ProjectMap {
   internalDependencyGraph: InternalDependencyEntry[];
   layerViolations: LayerViolation[];
   deadExports: DeadExport[];
+  entryPoints: EntryPointEntry[];
 }
 
 function readJsonSafe(file: string): any {
@@ -263,6 +269,24 @@ function findDeadExports(nodes: PackageNode[], root: string): DeadExport[] {
   );
 }
 
+const ENTRY_POINT_CANDIDATES = ["src/index.ts", "src/cli.ts", "src/server.ts", "src/main.ts"];
+
+function findEntryPoints(nodes: PackageNode[], root: string): EntryPointEntry[] {
+  const entries: EntryPointEntry[] = [];
+
+  for (const node of nodes) {
+    const files = ENTRY_POINT_CANDIDATES.filter(candidate =>
+      fs.existsSync(path.join(root, node.path, candidate))
+    );
+
+    if (files.length) {
+      entries.push({ package: `@arkos/${node.name}`, files });
+    }
+  }
+
+  return entries;
+}
+
 function buildDependencyGraph(nodes: PackageNode[]): Record<string, string[]> {
   const graph: Record<string, string[]> = {};
   for (const node of nodes) {
@@ -413,5 +437,6 @@ export function buildProjectMap(root: string): ProjectMap {
     internalDependencyGraph: buildInternalDependencyGraph(nodes),
     layerViolations: findLayerViolations(nodes),
     deadExports: findDeadExports(nodes, root),
+    entryPoints: findEntryPoints(nodes, root),
   };
 }

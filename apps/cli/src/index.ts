@@ -258,6 +258,17 @@ program
         names.forEach(name => console.log(`  └── ${name}`));
       }
     }
+
+    console.log("\nEntry Points\n");
+    if (!projectMap.entryPoints.length) {
+      console.log("✓ none");
+    } else {
+      projectMap.entryPoints.forEach((entry, i) => {
+        if (i > 0) console.log("");
+        console.log(entry.package);
+        entry.files.forEach(file => console.log(`  • ${file}`));
+      });
+    }
   });
 
 

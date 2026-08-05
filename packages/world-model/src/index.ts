@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildProjectGraph } from "./project-graph";
 
+export * from "./project-graph";
+
 export interface ProjectIdentity {
   name: string;
   root: string;
@@ -25,25 +27,14 @@ export interface WorldModel {
 
 export class RepositoryObserver {
   async observe(root: string): Promise<WorldModel> {
-    const packagesDir = path.join(root, "packages");
-
     const graph = buildProjectGraph(root);
     const packages = graph.packages.map(p => p.name);
-
     const files: string[] = [];
 
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir)) {
-        if (
-          entry === "node_modules" ||
-          entry === "dist" ||
-          entry.startsWith(".git")
-        ) {
-          continue;
-        }
-
+        if (entry === "node_modules" || entry === "dist" || entry.startsWith(".git")) continue;
         const full = path.join(dir, entry);
-
         if (fs.statSync(full).isDirectory()) {
           walk(full);
         } else {
@@ -56,27 +47,13 @@ export class RepositoryObserver {
 
     const technologies: Technology[] = [];
 
-    if (fs.existsSync(path.join(root, "tsconfig.json"))) {
-      technologies.push({ name: "TypeScript" });
-    }
-
-    if (fs.existsSync(path.join(root, "pnpm-workspace.yaml"))) {
-      technologies.push({ name: "pnpm" });
-    }
-
-    if (fs.existsSync(path.join(root, "package-lock.json"))) {
-      technologies.push({ name: "npm" });
-    }
-
-    if (fs.existsSync(path.join(root, ".git"))) {
-      technologies.push({ name: "Git" });
-    }
+    if (fs.existsSync(path.join(root, "tsconfig.json"))) technologies.push({ name: "TypeScript" });
+    if (fs.existsSync(path.join(root, "pnpm-workspace.yaml"))) technologies.push({ name: "pnpm" });
+    if (fs.existsSync(path.join(root, "package-lock.json"))) technologies.push({ name: "npm" });
+    if (fs.existsSync(path.join(root, ".git"))) technologies.push({ name: "Git" });
 
     return {
-      identity: {
-        name: path.basename(root),
-        root
-      },
+      identity: { name: path.basename(root), root },
       technologies,
       packages,
       files,
@@ -87,5 +64,3 @@ export class RepositoryObserver {
     };
   }
 }
-
-export * from "./project-graph";

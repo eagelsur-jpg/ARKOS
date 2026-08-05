@@ -8,11 +8,6 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@arkos/brain": "*",
-    "@arkos/generator": "*",
-    "@arkos/output": "*",
-    "@arkos/runtime": "*",
-    "@arkos/task-runner": "*",
-    "@arkos/validator": "*"
+    "@arkos/brain": "*"
   }
 }

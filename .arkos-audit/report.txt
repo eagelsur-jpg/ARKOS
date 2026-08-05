@@ -1,83 +1,67 @@
-===== PACKAGE TREE =====
-packages/brain/package.json
-packages/compiler/package.json
-packages/config/package.json
-packages/core/package.json
-packages/engine/package.json
-packages/formatter/package.json
-packages/generator/package.json
-packages/git/package.json
-packages/knowledge/package.json
-packages/linter/package.json
-packages/logger/package.json
-packages/memory/package.json
-packages/output/package.json
-packages/repository/package.json
-packages/runtime/package.json
-packages/security/package.json
-packages/task-runner/package.json
-packages/templates/package.json
-packages/test-runner/package.json
-packages/validator/package.json
-packages/workflow/package.json
-
-===== IMPORTS =====
-packages/validator/dist/Validator.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/validator/tests/validator.test.ts:import { ActionType } from "@arkos/brain";
-packages/validator/src/Validator.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/runtime/src/index.ts:import { Compiler } from "@arkos/compiler";
-packages/runtime/src/index.ts:import { Formatter } from "@arkos/formatter";
-packages/runtime/src/index.ts:import { Git } from "@arkos/git";
-packages/runtime/src/index.ts:import { Linter } from "@arkos/linter";
-packages/runtime/src/index.ts:import { SecurityScanner } from "@arkos/security";
-packages/runtime/src/index.ts:import { TestRunner } from "@arkos/test-runner";
-packages/agents/src/index.ts:import type { ExecutionContext } from "@arkos/runtime";
-packages/generator/dist/Generator.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/generator/dist/Generator.d.ts:import { RenderedArtifact } from "@arkos/output";
-packages/generator/dist/registry.d.ts:import { ActionType } from "@arkos/brain";
-packages/generator/dist/executor.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/generator/tests/generator.test.ts:import { Brain } from "@arkos/brain";
-packages/generator/src/executor.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/generator/src/executor.ts:import { FilesystemWriter } from "@arkos/output";
-packages/generator/src/Generator.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/generator/src/Generator.ts:import { RenderedArtifact } from "@arkos/output";
-packages/generator/src/Generator.ts:import { Validator } from "@arkos/validator";
-packages/generator/src/registry.ts:import { ActionType } from "@arkos/brain";
-packages/brain/dist/planner.d.ts:import { Knowledge } from "@arkos/knowledge";
-packages/brain/src/Brain.ts:import { Knowledge } from "@arkos/knowledge";
-packages/brain/src/planner.ts:import { Knowledge } from "@arkos/knowledge";
-packages/engine/dist/result.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/engine/dist/context.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/engine/dist/context.d.ts:import { RenderedArtifact } from "@arkos/output";
-packages/engine/src/result.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/engine/src/context.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/engine/src/context.ts:import { RenderedArtifact } from "@arkos/output";
-packages/engine/src/engine.ts:import { Brain } from "@arkos/brain";
-packages/engine/src/engine.ts:import { executePlan } from "@arkos/generator";
-packages/engine/src/engine.ts:import { Runtime } from "@arkos/runtime";
-packages/engine/src/engine.ts:import { TaskRunner } from "@arkos/task-runner";
-packages/engine/src/engine.ts:import { Validator } from "@arkos/validator";
-packages/engine/src/result.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/engine/src/context.d.ts:import { ExecutionPlan } from "@arkos/brain";
-packages/engine/src/context.d.ts:import { RenderedArtifact } from "@arkos/output";
-apps/cli/src/engine.ts:import { EnginePipeline } from "@arkos/engine";
-apps/cli/src/index.ts:import { ArkosCore } from "@arkos/core";
-apps/cli/src/index.ts:import { loadWorkflow } from "@arkos/workflow";
-apps/cli/src/index.ts:import { Brain } from "@arkos/brain";
-apps/cli/src/index.ts:import { executePlan } from "@arkos/generator";
-apps/cli/src/index.ts:import { RepositorySymbolIndex } from "@arkos/repository";
-
-===== PACKAGE DEPENDENCIES =====
+===== PACKAGE.JSON =====
 
 ### packages/brain/package.json
+{
+  "name": "@arkos/brain",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "echo \"Brain tests coming soon\""
+  },
+  "dependencies": {
+    "@arkos/knowledge": "*"
+  }
+}
 
 ### packages/compiler/package.json
+{
+  "name": "@arkos/compiler",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/config/package.json
+{
+  "name": "@arkos/config",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/core/package.json
+{
+  "name": "@arkos/core",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/engine/package.json
+{
+  "name": "@arkos/engine",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
   "dependencies": {
     "@arkos/brain": "*",
     "@arkos/generator": "*",
@@ -86,32 +70,133 @@ apps/cli/src/index.ts:import { RepositorySymbolIndex } from "@arkos/repository";
     "@arkos/task-runner": "*",
     "@arkos/validator": "*"
   }
+}
 
 ### packages/formatter/package.json
+{
+  "name": "@arkos/formatter",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/generator/package.json
+{
+  "name": "@arkos/generator",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
   "dependencies": {
     "@arkos/brain": "*",
     "@arkos/output": "*",
     "@arkos/templates": "*",
     "@arkos/validator": "*"
   }
+}
 
 ### packages/git/package.json
+{
+  "name":"@arkos/git",
+  "version":"1.0.0",
+  "private":true,
+  "main":"dist/index.js",
+  "types":"dist/index.d.ts",
+  "scripts":{"build":"tsc"}
+}
 
 ### packages/knowledge/package.json
+{
+  "name": "@arkos/knowledge",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/linter/package.json
+{
+  "name": "@arkos/linter",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/logger/package.json
+{
+  "name": "@arkos/logger",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/memory/package.json
+{
+  "name": "@arkos/memory",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts"
+  }
+}
 
 ### packages/output/package.json
+{
+  "name": "@arkos/output",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/repository/package.json
+{
+  "name": "@arkos/repository",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}
 
 ### packages/runtime/package.json
+{
+  "name": "@arkos/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
   "dependencies": {
     "@arkos/compiler": "*",
     "@arkos/test-runner": "*",
@@ -120,236 +205,459 @@ apps/cli/src/index.ts:import { RepositorySymbolIndex } from "@arkos/repository";
     "@arkos/security": "*",
     "@arkos/git": "*"
   }
+}
 
 ### packages/security/package.json
+{
+  "name": "@arkos/security",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/task-runner/package.json
+{
+  "name": "@arkos/task-runner",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/templates/package.json
+{
+  "name": "@arkos/templates",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/test-runner/package.json
+{
+  "name": "@arkos/test-runner",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
 
 ### packages/validator/package.json
+{
+  "name": "@arkos/validator",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@arkos/brain": "*"
+  }
+}
 
 ### packages/workflow/package.json
-
-===== TSCONFIG REFERENCES =====
-
-### ./node_modules/node-exports-info/tsconfig.json
-
-### ./node_modules/reusify/tsconfig.json
-
-### ./node_modules/define-data-property/tsconfig.json
-
-### ./node_modules/is-bigint/tsconfig.json
-
-### ./node_modules/which-boxed-primitive/tsconfig.json
-
-### ./node_modules/is-array-buffer/tsconfig.json
-
-### ./node_modules/is-typed-array/tsconfig.json
-
-### ./node_modules/function.prototype.name/tsconfig.json
-
-### ./node_modules/es-errors/tsconfig.json
-
-### ./node_modules/has-proto/tsconfig.json
-
-### ./node_modules/possible-typed-array-names/tsconfig.json
-
-### ./node_modules/math-intrinsics/tsconfig.json
-
-### ./node_modules/has-tostringtag/tsconfig.json
-
-### ./node_modules/atomically/tsconfig.json
-
-### ./node_modules/side-channel-list/tsconfig.json
-
-### ./node_modules/resolve/tsconfig.json
-
-### ./node_modules/data-view-byte-offset/tsconfig.json
-
-### ./node_modules/call-bind-apply-helpers/tsconfig.json
-
-### ./node_modules/is-number-object/tsconfig.json
-
-### ./node_modules/own-keys/tsconfig.json
-
-### ./node_modules/is-generator-function/tsconfig.json
-
-### ./node_modules/async-function/tsconfig.json
-
-### ./node_modules/is-negative-zero/tsconfig.json
-
-### ./node_modules/is-symbol/tsconfig.json
-
-### ./node_modules/recast/tsconfig.json
-
-### ./node_modules/is-async-function/tsconfig.json
-
-### ./node_modules/is-weakref/tsconfig.json
-
-### ./node_modules/is-date-object/tsconfig.json
-
-### ./node_modules/es-define-property/tsconfig.json
-
-### ./node_modules/es-to-primitive/tsconfig.json
-
-### ./node_modules/call-bound/tsconfig.json
-
-### ./node_modules/typed-array-length/tsconfig.json
-
-### ./node_modules/set-function-name/tsconfig.json
-
-### ./node_modules/eslint-module-utils/tsconfig.json
-
-### ./node_modules/dunder-proto/tsconfig.json
-
-### ./node_modules/hasown/tsconfig.json
-
-### ./node_modules/side-channel-weakmap/tsconfig.json
-
-### ./node_modules/data-view-buffer/tsconfig.json
-
-### ./node_modules/typed-array-byte-length/tsconfig.json
-
-### ./node_modules/unbox-primitive/tsconfig.json
-
-### ./node_modules/is-shared-array-buffer/tsconfig.json
-
-### ./node_modules/typed-array-byte-offset/tsconfig.json
-
-### ./node_modules/array-buffer-byte-length/tsconfig.json
-
-### ./node_modules/has-symbols/tsconfig.json
-
-### ./node_modules/internal-slot/tsconfig.json
-
-### ./node_modules/set-proto/tsconfig.json
-
-### ./node_modules/which-builtin-type/tsconfig.json
-
-### ./node_modules/safe-array-concat/tsconfig.json
-
-### ./node_modules/is-finalizationregistry/tsconfig.json
-
-### ./node_modules/is-weakset/tsconfig.json
-
-### ./node_modules/is-map/tsconfig.json
-
-### ./node_modules/fast-uri/tsconfig.json
-
-### ./node_modules/@humanfs/types/tsconfig.json
-
-### ./node_modules/express-rate-limit/tsconfig.json
-
-### ./node_modules/stop-iteration-iterator/tsconfig.json
-
-### ./node_modules/es-abstract-get/tsconfig.json
-
-### ./node_modules/has-bigints/tsconfig.json
-
-### ./node_modules/side-channel/tsconfig.json
-
-### ./node_modules/set-function-length/tsconfig.json
-
-### ./node_modules/es-shim-unscopables/tsconfig.json
-
-### ./node_modules/safe-regex-test/tsconfig.json
-
-### ./node_modules/get-symbol-description/tsconfig.json
-
-### ./node_modules/get-proto/tsconfig.json
-
-### ./node_modules/generator-function/tsconfig.json
-
-### ./node_modules/is-data-view/tsconfig.json
-
-### ./node_modules/is-boolean-object/tsconfig.json
-
-### ./node_modules/which-collection/tsconfig.json
-
-### ./node_modules/is-regex/tsconfig.json
-
-### ./node_modules/gopd/tsconfig.json
-
-### ./node_modules/safe-push-apply/tsconfig.json
-
-### ./node_modules/for-each/tsconfig.json
-
-### ./node_modules/which-typed-array/tsconfig.json
-
-### ./node_modules/is-document.all/tsconfig.json
-
-### ./node_modules/is-weakmap/tsconfig.json
-
-### ./node_modules/data-view-byte-length/tsconfig.json
-
-### ./node_modules/is-set/tsconfig.json
-
-### ./node_modules/fastq/test/tsconfig.json
-
-### ./node_modules/available-typed-arrays/tsconfig.json
-
-### ./node_modules/es-set-tostringtag/tsconfig.json
-
-### ./node_modules/is-string/tsconfig.json
-
-### ./node_modules/side-channel-map/tsconfig.json
-
-### ./node_modules/typed-array-buffer/tsconfig.json
-
-### ./node_modules/es-object-atoms/tsconfig.json
-
-### ./packages/repository/tsconfig.json
-
-### ./packages/core/tsconfig.json
-
-### ./packages/validator/tsconfig.json
-
-### ./packages/logger/tsconfig.json
-
-### ./packages/memory/tsconfig.json
-
-### ./packages/config/tsconfig.json
-
-### ./packages/security/tsconfig.json
-
-### ./packages/linter/tsconfig.json
-
-### ./packages/runtime/tsconfig.json
-
-### ./packages/output/tsconfig.json
-
-### ./packages/generator/tsconfig.json
+{
+  "name": "@arkos/workflow",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
+
+### packages/world-model/package.json
+{
+  "name": "@arkos/world-model",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  }
+}
+
+===== TSCONFIG =====
+
+### packages/brain/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    { "path": "../knowledge" }
+  ]
+}
+
+### packages/compiler/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/config/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/core/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/engine/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    { "path": "../brain" },
+    { "path": "../generator" },
+    { "path": "../output" },
+    { "path": "../runtime" },
+    { "path": "../task-runner" },
+    { "path": "../validator" }
+  ]
+}
+
+### packages/formatter/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/generator/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    { "path": "../brain" },
+    { "path": "../output" },
+    { "path": "../templates" },
+    { "path": "../validator" }
+  ]
+}
+
+### packages/git/tsconfig.json
+{
+  "extends":"../../tsconfig.json",
+  "compilerOptions":{"rootDir":"src","outDir":"dist"},
+  "include":["src/**/*.ts"]
+}
+
+### packages/knowledge/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/linter/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/logger/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/memory/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "composite": true
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/output/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/repository/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "declarationMap": true
+  },
+  "include": [
+    "src"
+  ]
+}
+### packages/runtime/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    { "path": "../compiler" },
+    { "path": "../formatter" },
+    { "path": "../git" },
+    { "path": "../linter" },
+    { "path": "../security" },
+    { "path": "../test-runner" }
+  ]
+}
+
+### packages/security/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/task-runner/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/templates/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/test-runner/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/validator/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/workflow/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+### packages/world-model/tsconfig.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+===== WORKSPACE =====
+allowBuilds:
+  esbuild: false
+
+===== BUILD =====
+{
+  "files": [],
   "references": [
     {
-      "path": "../templates"
+      "path": "./packages/memory"
+    },
+    {
+      "path": "./packages/brain"
+    },
+    {
+      "path": "./packages/compiler"
+    },
+    {
+      "path": "./packages/config"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/engine"
+    },
+    {
+      "path": "./packages/generator"
+    },
+    {
+      "path": "./packages/knowledge"
+    },
+    {
+      "path": "./packages/logger"
+    },
+    {
+      "path": "./packages/output"
+    },
+    {
+      "path": "./packages/repository"
+    },
+    {
+      "path": "./packages/runtime"
+    },
+    {
+      "path": "./packages/task-runner"
+    },
+    {
+      "path": "./packages/templates"
+    },
+    {
+      "path": "./packages/validator"
+    },
+    {
+      "path": "./packages/workflow"
+    },
+    {
+      "path": "./packages/test-runner"
+    },
+    {
+      "path": "./packages/linter"
+    },
+    {
+      "path": "./packages/formatter"
+    },
+    {
+      "path": "./packages/security"
+    },
+    {
+      "path": "./packages/git"
+    },
+    {
+      "path": "./apps/cli"
+    },
+    {
+      "path": "packages/world-model"
     }
   ]
-
-### ./packages/formatter/tsconfig.json
-
-### ./packages/knowledge/tsconfig.json
-
-### ./packages/task-runner/tsconfig.json
-
-### ./packages/workflow/tsconfig.json
-
-### ./packages/test-runner/tsconfig.json
-
-### ./packages/brain/tsconfig.json
-
-### ./packages/templates/tsconfig.json
-
-### ./packages/engine/tsconfig.json
-
-### ./packages/compiler/tsconfig.json
-
-### ./packages/git/tsconfig.json
-
-### ./tsconfig.json
-
-### ./apps/cli/tsconfig.json
-
-### ./apps/dashboard/tsconfig.json
+}

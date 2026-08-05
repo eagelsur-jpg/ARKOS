@@ -7,7 +7,6 @@ import { loadWorkflow } from "@arkos/workflow";
 import { Brain } from "@arkos/brain";
 import { executePlan } from "@arkos/generator";
 import { RepositorySymbolIndex } from "@arkos/repository";
-import { Orchestrator } from "@arkos/orchestrator";
 
 const program = new Command();
 const core = new ArkosCore();
@@ -68,11 +67,8 @@ program
       goal,
     });
 
-    const orchestrator = new Orchestrator();
-
-    await orchestrator.execute(result.plan as any);
-
-    console.log("\n✅ Execution completed\n");
+    console.log("\n🧠 Brain Reasoning\n");
+    console.log(JSON.stringify(result.plan, null, 2));
   });
 
 program

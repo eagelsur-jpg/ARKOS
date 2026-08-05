@@ -8,11 +8,6 @@
     "src/**/*.ts"
   ],
   "references": [
-    { "path": "../brain" },
-    { "path": "../generator" },
-    { "path": "../output" },
-    { "path": "../runtime" },
-    { "path": "../task-runner" },
-    { "path": "../validator" }
+    { "path": "../brain" }
   ]
 }

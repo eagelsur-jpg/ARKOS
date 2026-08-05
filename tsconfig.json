@@ -5,17 +5,14 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "esModuleInterop": true,
-
     "outDir": "dist",
     "rootDir": ".",
-
-    "types": ["node"],
-
+    "types": [
+      "node"
+    ],
     "declaration": true,
     "declarationMap": true,
-
     "composite": true,
-
     "skipLibCheck": true
   },
   "include": [

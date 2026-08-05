@@ -269,6 +269,23 @@ program
         entry.files.forEach(file => console.log(`  • ${file}`));
       });
     }
+
+    console.log("\nPackage Statistics\n");
+    if (!projectMap.packageStatistics.length) {
+      console.log("✓ none");
+    } else {
+      projectMap.packageStatistics.forEach((stat, i) => {
+        if (i > 0) console.log("");
+        console.log(stat.package);
+        console.log("");
+        console.log(`TS Files: ${stat.tsFiles}`);
+        console.log(`Tests: ${stat.testFiles}`);
+        console.log(`Exports: ${stat.exports}`);
+        console.log(`Imports: ${stat.imports}`);
+        console.log(`Lines: ${stat.sourceLines}`);
+        console.log(`Folders: ${stat.folders}`);
+      });
+    }
   });
 
 

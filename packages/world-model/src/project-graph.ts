@@ -37,6 +37,16 @@ export interface EntryPointEntry {
   files: string[];
 }
 
+export interface PackageStatistic {
+  package: string;
+  tsFiles: number;
+  testFiles: number;
+  exports: number;
+  imports: number;
+  sourceLines: number;
+  folders: number;
+}
+
 export interface ProjectMap {
   packages: PackageNode[];
   dependencyGraph: Record<string, string[]>;
@@ -50,6 +60,7 @@ export interface ProjectMap {
   layerViolations: LayerViolation[];
   deadExports: DeadExport[];
   entryPoints: EntryPointEntry[];
+  packageStatistics: PackageStatistic[];
 }
 
 function readJsonSafe(file: string): any {
@@ -287,6 +298,53 @@ function findEntryPoints(nodes: PackageNode[], root: string): EntryPointEntry[] 
   return entries;
 }
 
+function collectPackageStatistics(nodes: PackageNode[], root: string): PackageStatistic[] {
+  return nodes
+    .filter(node => node.kind === "package")
+    .map(node => {
+      const dir = path.join(root, node.path);
+      let tsFiles = 0;
+      let testFiles = 0;
+      let exportsCount = 0;
+      let importsCount = 0;
+      let sourceLines = 0;
+      let folders = 0;
+
+      const walk = (current: string) => {
+        for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+          if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) continue;
+
+          const full = path.join(current, entry.name);
+
+          if (entry.isDirectory()) {
+            folders += 1;
+            walk(full);
+          } else if (entry.name.endsWith(".ts")) {
+            tsFiles += 1;
+            if (entry.name.endsWith(".test.ts")) testFiles += 1;
+
+            const content = fs.readFileSync(full, "utf8");
+            sourceLines += content.split("\n").length;
+            exportsCount += (content.match(/^\s*export\s/gm) ?? []).length;
+            importsCount += (content.match(/^\s*import\s/gm) ?? []).length;
+          }
+        }
+      };
+
+      if (fs.existsSync(dir)) walk(dir);
+
+      return {
+        package: `@arkos/${node.name}`,
+        tsFiles,
+        testFiles,
+        exports: exportsCount,
+        imports: importsCount,
+        sourceLines,
+        folders,
+      };
+    });
+}
+
 function buildDependencyGraph(nodes: PackageNode[]): Record<string, string[]> {
   const graph: Record<string, string[]> = {};
   for (const node of nodes) {
@@ -438,5 +496,6 @@ export function buildProjectMap(root: string): ProjectMap {
     layerViolations: findLayerViolations(nodes),
     deadExports: findDeadExports(nodes, root),
     entryPoints: findEntryPoints(nodes, root),
+    packageStatistics: collectPackageStatistics(nodes, root),
   };
 }

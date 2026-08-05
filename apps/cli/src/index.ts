@@ -381,6 +381,72 @@ program
 
 
 program
+  .command("explain")
+  .action(async () => {
+    const brain = new Brain();
+    const understanding = await brain.inspect();
+    const { projectMap, architectureHealth, architectureRecommendations, technicalDebt, safeRefactorPlans } = understanding;
+
+    const priorityOrder: Array<"high" | "medium" | "low"> = ["high", "medium", "low"];
+    const pickByPriority = <T extends { priority: "high" | "medium" | "low" }>(items: T[]): T | undefined =>
+      priorityOrder.map(p => items.find(item => item.priority === p)).find(Boolean);
+
+    console.log("\n🧭 ARKOS Explain\n");
+
+    console.log("What ARKOS understands about the project\n");
+    console.log(understanding.summary);
+
+    console.log("\nBiggest architecture issues\n");
+    const issues: string[] = [];
+    if (projectMap.circularDependencies.length) issues.push(`${projectMap.circularDependencies.length} circular dependency chain(s)`);
+    if (projectMap.layerViolations.length) issues.push(`${projectMap.layerViolations.length} layer violation(s)`);
+    if (projectMap.orphanPackages.length) issues.push(`${projectMap.orphanPackages.length} orphan package(s)`);
+    if (projectMap.deadExports.length) issues.push(`${projectMap.deadExports.length} dead export(s)`);
+    if (issues.length) {
+      issues.forEach(issue => console.log(`- ${issue}`));
+    } else {
+      console.log("✓ none");
+    }
+
+    console.log("\nWhy the architecture health has its current score\n");
+    console.log(`Score: ${architectureHealth.score} (${architectureHealth.grade})`);
+    if (architectureHealth.findings.length) {
+      architectureHealth.findings.forEach(finding => console.log(`- ${finding}`));
+    } else {
+      console.log("No deductions; the score starts at 100 with nothing to subtract.");
+    }
+
+    console.log("\nTop technical debt\n");
+    if (technicalDebt.findings.length) {
+      technicalDebt.findings.slice(0, 3).forEach(finding => {
+        console.log(`${finding.package} [${finding.category}]: ${finding.detail}`);
+      });
+    } else {
+      console.log("✓ none");
+    }
+
+    console.log("\nHighest priority recommendation\n");
+    const topRecommendation = pickByPriority(architectureRecommendations);
+    console.log(
+      topRecommendation
+        ? `[${topRecommendation.priority.toUpperCase()}] ${topRecommendation.description}`
+        : "No recommendations; architecture is healthy."
+    );
+
+    console.log("\nHighest priority refactor plan\n");
+    const topPlan = pickByPriority(safeRefactorPlans);
+    if (topPlan) {
+      console.log(`${topPlan.priority.toUpperCase()} — ${topPlan.title}`);
+      console.log(`Risk: ${topPlan.risk.toUpperCase()} — ${topPlan.riskExplanation}`);
+      topPlan.steps.forEach((step, i) => console.log(`${i + 1}. ${step.action} — ${step.reason}`));
+    } else {
+      console.log("No refactor plans; nothing to prioritize.");
+    }
+  });
+
+
+
+program
   .command("graph")
   .argument("<path>")
   .action((root:string)=>{

@@ -1,5 +1,5 @@
 import { Knowledge } from "@arkos/knowledge";
-import { RepositoryObserver } from "../../world-model/src";
+import { RepositoryObserver } from "@arkos/world-model";
 import { createPlan } from "./planner";
 import { understand } from "./understand";
 import { reason } from "./reason";
@@ -35,7 +35,6 @@ export class Brain implements BrainEngine {
     this.planner.createPlan({
       goal: input.goal,
       strategy: reasoning.strategy,
-      world,
       understanding,
       reasoning
     });
@@ -46,7 +45,6 @@ export class Brain implements BrainEngine {
           intent: input.goal,
           context: {
             ...input.context,
-            world,
             understanding,
             reasoning
           },

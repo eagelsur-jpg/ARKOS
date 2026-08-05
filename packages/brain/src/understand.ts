@@ -1,23 +1,32 @@
-import type { WorldModel } from "../../world-model/src";
+import type { WorldModel } from "@arkos/world-model";
 
 export interface ProjectUnderstanding {
   projectName: string;
+  packageManager: WorldModel["packageManager"];
+  workspaceType: WorldModel["workspaceType"];
+  languages: string[];
+  frameworks: string[];
   packageCount: number;
   fileCount: number;
-  technologies: string[];
   summary: string;
 }
 
 export function understand(world: WorldModel): ProjectUnderstanding {
+  const languages = world.languages.map(l => l.name);
+  const frameworks = world.frameworks.map(f => f.name);
+
   return {
-    projectName: world.identity.name,
-    packageCount: world.packages.length,
-    fileCount: world.files.length,
-    technologies: world.technologies.map(t => t.name),
+    projectName: world.projectName,
+    packageManager: world.packageManager,
+    workspaceType: world.workspaceType,
+    languages,
+    frameworks,
+    packageCount: world.structure.packageDirs.length,
+    fileCount: world.structure.fileCount,
     summary:
-      `${world.identity.name} contains ` +
-      `${world.packages.length} packages, ` +
-      `${world.files.length} files and uses ` +
-      `${world.technologies.map(t => t.name).join(", ")}.`
+      `${world.projectName} is a ${world.workspaceType} managed with ${world.packageManager}, ` +
+      `containing ${world.structure.packageDirs.length} packages and ${world.structure.fileCount} files. ` +
+      `Languages: ${languages.join(", ") || "none detected"}. ` +
+      `Frameworks: ${frameworks.join(", ") || "none detected"}.`
   };
 }

@@ -21,6 +21,12 @@ export interface InternalDependencyEntry {
   dependents: string[];
 }
 
+export interface LayerViolation {
+  from: string;
+  to: string;
+  reason: string;
+}
+
 export interface ProjectMap {
   packages: PackageNode[];
   dependencyGraph: Record<string, string[]>;
@@ -31,6 +37,7 @@ export interface ProjectMap {
   recommendations: string[];
   directoryTree: string[];
   internalDependencyGraph: InternalDependencyEntry[];
+  layerViolations: LayerViolation[];
 }
 
 function readJsonSafe(file: string): any {
@@ -127,6 +134,58 @@ function collectAllNodes(root: string): PackageNode[] {
 
 export function buildProjectGraph(root: string): ProjectGraph {
   return { packages: collectAllNodes(root).filter(node => node.kind === "package") };
+}
+
+function computeLayerRanks(nodes: PackageNode[]): Map<string, number> {
+  const ranks = new Map<string, number>();
+
+  for (const node of nodes) {
+    if (node.kind === "app") ranks.set(node.name, 0);
+  }
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const node of nodes) {
+      const rank = ranks.get(node.name);
+      if (rank === undefined) continue;
+
+      for (const dep of node.dependencies) {
+        const depRank = rank + 1;
+        if (!ranks.has(dep) || depRank < ranks.get(dep)!) {
+          ranks.set(dep, depRank);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  return ranks;
+}
+
+function findLayerViolations(nodes: PackageNode[]): LayerViolation[] {
+  const ranks = computeLayerRanks(nodes);
+  const violations: LayerViolation[] = [];
+
+  for (const node of nodes) {
+    const fromRank = ranks.get(node.name);
+    if (fromRank === undefined) continue;
+
+    for (const dep of node.dependencies) {
+      const toRank = ranks.get(dep);
+      if (toRank === undefined) continue;
+
+      if (toRank < fromRank) {
+        violations.push({
+          from: node.name,
+          to: dep,
+          reason: "lower layer depends on higher layer",
+        });
+      }
+    }
+  }
+
+  return violations;
 }
 
 function buildDependencyGraph(nodes: PackageNode[]): Record<string, string[]> {
@@ -277,5 +336,6 @@ export function buildProjectMap(root: string): ProjectMap {
     recommendations: buildRecommendations(nodes, root),
     directoryTree: buildDirectoryTree(root),
     internalDependencyGraph: buildInternalDependencyGraph(nodes),
+    layerViolations: findLayerViolations(nodes),
   };
 }

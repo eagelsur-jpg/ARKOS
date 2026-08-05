@@ -227,6 +227,18 @@ program
     } else {
       projectMap.orphanPackages.forEach(name => console.log(`- @arkos/${name}`));
     }
+
+    console.log("\nLayer Violations\n");
+    if (!projectMap.layerViolations.length) {
+      console.log("✓ none");
+    } else {
+      projectMap.layerViolations.forEach(violation => {
+        console.log(violation.from);
+        console.log(` └── ${violation.to}`);
+        console.log(`     reason: ${violation.reason}`);
+        console.log("");
+      });
+    }
   });
 
 

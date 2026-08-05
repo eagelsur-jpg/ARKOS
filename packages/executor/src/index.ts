@@ -41,6 +41,22 @@ function functionNameFor(segment: string): string {
   return className.charAt(0).toLowerCase() + className.slice(1);
 }
 
+function entityNameFor(template: string, moduleName: string): string {
+  switch (template) {
+    case "repository":
+      return `${classNameFor(moduleName)}Repository`;
+    case "controller":
+      return `${classNameFor(moduleName)}Controller`;
+    case "agent":
+      return `${classNameFor(moduleName)}Agent`;
+    case "middleware":
+      return `${functionNameFor(moduleName)}Middleware`;
+    case "service":
+    default:
+      return `${classNameFor(moduleName)}Service`;
+  }
+}
+
 function moduleSource(template: string, outputPath: string): string {
   const moduleName = path.basename(path.dirname(outputPath));
 
@@ -54,9 +70,93 @@ function moduleSource(template: string, outputPath: string): string {
     case "middleware":
       return `export function ${functionNameFor(moduleName)}Middleware() {}\n`;
     case "service":
-    default:
-      return `export class ${classNameFor(moduleName)}Service {}\n`;
+    default: {
+      const className = classNameFor(moduleName);
+
+      return (
+        `import { ${className}ServiceOptions } from "./types";\n` +
+        `import { ${className}ServiceContract } from "./contracts";\n\n` +
+        `export class ${className}Service implements ${className}ServiceContract {\n` +
+        `  configure(options: ${className}ServiceOptions): void {}\n` +
+        `}\n`
+      );
+    }
   }
+}
+
+function typesSource(moduleName: string): string {
+  const className = classNameFor(moduleName);
+
+  return (
+    `export interface ${className}ServiceOptions {\n` +
+    `  name: string;\n` +
+    `}\n`
+  );
+}
+
+function contractsSource(moduleName: string): string {
+  const className = classNameFor(moduleName);
+
+  return (
+    `import { ${className}ServiceOptions } from "./types";\n\n` +
+    `export interface ${className}ServiceContract {\n` +
+    `  configure(options: ${className}ServiceOptions): void;\n` +
+    `}\n`
+  );
+}
+
+function testSource(template: string, moduleName: string): string {
+  const entity = entityNameFor(template, moduleName);
+
+  if (template === "middleware") {
+    return (
+      `import { ${entity} } from "./index";\n\n` +
+      `describe("${entity}", () => {\n` +
+      `  it("is a function", () => {\n` +
+      `    expect(typeof ${entity}).toBe("function");\n` +
+      `  });\n` +
+      `});\n`
+    );
+  }
+
+  return (
+    `import { ${entity} } from "./index";\n\n` +
+    `describe("${entity}", () => {\n` +
+    `  it("can be constructed", () => {\n` +
+    `    expect(new ${entity}()).toBeInstanceOf(${entity});\n` +
+    `  });\n` +
+    `});\n`
+  );
+}
+
+function readmeSource(template: string, moduleName: string): string {
+  const entity = entityNameFor(template, moduleName);
+  const title = `${classNameFor(moduleName)} ${classNameFor(template)}`;
+
+  return `# ${title}\n\nGenerated ${template} for \`${moduleName}\`. Exposes \`${entity}\`.\n`;
+}
+
+function contentFor(template: string, outputPath: string): string {
+  const moduleName = path.basename(path.dirname(outputPath));
+  const fileName = path.basename(outputPath);
+
+  if (fileName === "README.md") {
+    return readmeSource(template, moduleName);
+  }
+
+  if (fileName === "types.ts") {
+    return typesSource(moduleName);
+  }
+
+  if (fileName === "contracts.ts") {
+    return contractsSource(moduleName);
+  }
+
+  if (fileName.endsWith(".test.ts")) {
+    return testSource(template, moduleName);
+  }
+
+  return moduleSource(template, outputPath);
 }
 
 export class ArkosExecutor {
@@ -130,7 +230,7 @@ export class ArkosExecutor {
     fs.mkdirSync(path.dirname(target), { recursive: true });
 
     if (!fs.existsSync(target)) {
-      fs.writeFileSync(target, moduleSource(template, outputPath), "utf8");
+      fs.writeFileSync(target, contentFor(template, outputPath), "utf8");
     }
 
     return {

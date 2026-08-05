@@ -8,6 +8,22 @@ function pluralizeResource(resource: string): string {
   return resource === "repository" ? "repositories" : `${resource}s`;
 }
 
+function filesForResource(resource: string, name: string): string[] {
+  const testFile = `${name}.test.ts`;
+
+  switch (resource) {
+    case "service":
+      return ["index.ts", "types.ts", "contracts.ts", testFile, "README.md"];
+    case "agent":
+      return ["index.ts", "README.md"];
+    case "repository":
+    case "controller":
+    case "middleware":
+    default:
+      return ["index.ts", testFile, "README.md"];
+  }
+}
+
 export function createPlan(
   request: BrainRequest,
   knowledge: Knowledge
@@ -18,6 +34,17 @@ export function createPlan(
   knowledge.getTemplates();
 
   const basePath = `packages/${pluralizeResource(intent.resource)}/${intent.name}`;
+
+  const generateFileTasks = filesForResource(intent.resource, intent.name).map(file => ({
+    id: randomUUID(),
+    type: ActionType.GENERATE_FILE,
+    payload: {
+      template: intent.resource,
+      output: `${basePath}/${file}`,
+    },
+    dependsOn: [],
+    status: "pending" as const,
+  }));
 
   return {
     id: randomUUID(),
@@ -40,16 +67,7 @@ export function createPlan(
         dependsOn: [],
         status: "pending",
       },
-      {
-        id: randomUUID(),
-        type: ActionType.GENERATE_FILE,
-        payload: {
-          template: intent.resource,
-          output: `${basePath}/index.ts`,
-        },
-        dependsOn: [],
-        status: "pending",
-      },
+      ...generateFileTasks,
       {
         id: randomUUID(),
         type: ActionType.REGISTER_EXPORT,

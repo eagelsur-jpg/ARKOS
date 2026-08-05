@@ -16,6 +16,7 @@ interface ReflectableReport {
   tasksFailed: number;
   confidenceScore: number;
   improvementSuggestions: string[];
+  generatedFiles: string[];
 }
 
 export class ArkosLearning {
@@ -38,6 +39,12 @@ export class ArkosLearning {
       lessonsLearned.push("This plan and template combination executed and validated cleanly.");
     } else {
       lessonsLearned.push("Execution or validation did not fully succeed; this goal needs a revised plan before it is safe to repeat.");
+    }
+
+    if (reflection.generatedFiles.length > 1) {
+      lessonsLearned.push(
+        `Multi-file generation produced ${reflection.generatedFiles.length} files: ${reflection.generatedFiles.join(", ")}.`
+      );
     }
 
     if (reflection.tasksFailed > 0) {

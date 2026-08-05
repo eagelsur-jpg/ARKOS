@@ -6,6 +6,7 @@ export interface ExecutedTaskStatus {
   type: string;
   status: "completed" | "failed" | "skipped";
   message: string;
+  outcome?: "created" | "modified" | "skipped" | "not_found";
 }
 
 export interface ExecutionResult {
@@ -13,8 +14,10 @@ export interface ExecutionResult {
   message: string;
   tasks: ExecutedTaskStatus[];
   createdFiles: string[];
+  modifiedFiles: string[];
   skippedFiles: string[];
   failedFiles: string[];
+  notFoundFiles: string[];
 }
 
 interface ExecutableTask {
@@ -26,6 +29,17 @@ interface ExecutableTask {
 
 interface ExecutablePlan {
   tasks: ExecutableTask[];
+  goal?: string;
+}
+
+const HEALTH_METHOD_MARKER = "health(): string";
+const HEALTH_METHOD_SNIPPET = `\n  public health(): string {\n    return "ok";\n  }\n`;
+
+function outcomeOf(result: ExecutedTaskStatus): "created" | "modified" | "skipped" | "not_found" | "failed" {
+  if (result.outcome) return result.outcome;
+  if (result.status === "completed") return "created";
+  if (result.status === "skipped") return "skipped";
+  return "failed";
 }
 
 function classNameFor(segment: string): string {
@@ -166,10 +180,11 @@ export class ArkosExecutor {
   async execute(plan: unknown): Promise<ExecutionResult> {
     const executablePlan = plan as ExecutablePlan;
     const tasks = executablePlan.tasks ?? [];
+    const isModifyGoal = /^modify\b/i.test(String(executablePlan.goal ?? "").trim());
     const results: ExecutedTaskStatus[] = [];
 
     for (const task of tasks) {
-      const result = this.runTask(task, tasks);
+      const result = this.runTask(task, tasks, isModifyGoal);
       results.push(result);
       task.status = result.status;
     }
@@ -180,33 +195,36 @@ export class ArkosExecutor {
     const outputOf = (task: ExecutableTask): string => String(task.payload.output ?? "");
     const fileTasks = tasks.filter(task => task.type === "GENERATE_FILE");
 
-    const createdFiles = fileTasks
-      .filter(task => resultById.get(task.id)?.status === "completed")
-      .map(outputOf);
-    const skippedFiles = fileTasks
-      .filter(task => resultById.get(task.id)?.status === "skipped")
-      .map(outputOf);
-    const failedFiles = fileTasks
-      .filter(task => resultById.get(task.id)?.status === "failed")
-      .map(outputOf);
+    const filesWithOutcome = (outcome: ReturnType<typeof outcomeOf>): string[] =>
+      fileTasks
+        .filter(task => outcomeOf(resultById.get(task.id)!) === outcome)
+        .map(outputOf);
+
+    const createdFiles = filesWithOutcome("created");
+    const modifiedFiles = filesWithOutcome("modified");
+    const skippedFiles = filesWithOutcome("skipped");
+    const notFoundFiles = filesWithOutcome("not_found");
+    const failedFiles = filesWithOutcome("failed");
 
     return {
       success,
       message: success ? "Execution completed." : "One or more tasks failed.",
       tasks: results,
       createdFiles,
+      modifiedFiles,
       skippedFiles,
-      failedFiles
+      failedFiles,
+      notFoundFiles
     };
   }
 
-  private runTask(task: ExecutableTask, allTasks: ExecutableTask[]): ExecutedTaskStatus {
+  private runTask(task: ExecutableTask, allTasks: ExecutableTask[], isModifyGoal: boolean): ExecutedTaskStatus {
     try {
       switch (task.type) {
         case "CREATE_DIRECTORY":
           return this.createDirectory(task);
         case "GENERATE_FILE":
-          return this.generateFile(task);
+          return this.generateFile(task, isModifyGoal);
         case "REGISTER_EXPORT":
           return this.registerExport(task, allTasks);
         case "VALIDATE":
@@ -242,19 +260,24 @@ export class ArkosExecutor {
     };
   }
 
-  private generateFile(task: ExecutableTask): ExecutedTaskStatus {
+  private generateFile(task: ExecutableTask, isModifyGoal: boolean): ExecutedTaskStatus {
     const outputPath = String(task.payload.output);
     const template = String(task.payload.template ?? "module");
     const target = path.resolve(process.cwd(), outputPath);
 
     fs.mkdirSync(path.dirname(target), { recursive: true });
 
+    if (isModifyGoal && path.basename(outputPath) === "index.ts") {
+      return this.modifyIndexFile(task, target);
+    }
+
     if (fs.existsSync(target)) {
       return {
         id: task.id,
         type: task.type,
         status: "skipped",
-        message: `SKIPPED_ALREADY_EXISTS: ${target}`
+        message: `SKIPPED_ALREADY_EXISTS: ${target}`,
+        outcome: "skipped"
       };
     }
 
@@ -264,7 +287,55 @@ export class ArkosExecutor {
       id: task.id,
       type: task.type,
       status: "completed",
-      message: `File ready: ${target}`
+      message: `File ready: ${target}`,
+      outcome: "created"
+    };
+  }
+
+  private modifyIndexFile(task: ExecutableTask, target: string): ExecutedTaskStatus {
+    if (!fs.existsSync(target)) {
+      return {
+        id: task.id,
+        type: task.type,
+        status: "failed",
+        message: `TARGET_NOT_FOUND: ${target}`,
+        outcome: "not_found"
+      };
+    }
+
+    const existing = fs.readFileSync(target, "utf8");
+
+    if (existing.includes(HEALTH_METHOD_MARKER)) {
+      return {
+        id: task.id,
+        type: task.type,
+        status: "skipped",
+        message: `Modification already applied: ${target}`,
+        outcome: "skipped"
+      };
+    }
+
+    const insertAt = existing.lastIndexOf("}");
+
+    if (insertAt === -1) {
+      return {
+        id: task.id,
+        type: task.type,
+        status: "failed",
+        message: `Unable to locate insertion point in ${target}`
+      };
+    }
+
+    const updated = existing.slice(0, insertAt) + HEALTH_METHOD_SNIPPET + existing.slice(insertAt);
+
+    fs.writeFileSync(target, updated, "utf8");
+
+    return {
+      id: task.id,
+      type: task.type,
+      status: "completed",
+      message: `File modified: ${target}`,
+      outcome: "modified"
     };
   }
 

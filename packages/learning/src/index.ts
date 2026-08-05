@@ -18,6 +18,7 @@ interface ReflectableReport {
   improvementSuggestions: string[];
   generatedFiles: string[];
   skippedFiles: string[];
+  modifiedFiles: string[];
 }
 
 export class ArkosLearning {
@@ -50,6 +51,10 @@ export class ArkosLearning {
 
     if (reflection.skippedFiles.length > 0) {
       lessonsLearned.push("Existing implementation preserved.");
+    }
+
+    if (reflection.modifiedFiles.length > 0) {
+      lessonsLearned.push("Safe incremental modification succeeded.");
     }
 
     if (reflection.tasksFailed > 0) {

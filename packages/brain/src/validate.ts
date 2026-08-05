@@ -54,8 +54,20 @@ export function validateExecution(
       continue;
     }
 
-    if (producesFile(task) && task.status === "completed" && fs.statSync(path).size === 0) {
-      invalidOutputs.push(path);
+    if (producesFile(task) && task.status === "completed") {
+      const size = fs.statSync(path).size;
+
+      if (size === 0) {
+        invalidOutputs.push(path);
+      } else if (path.endsWith(".ts")) {
+        const content = fs.readFileSync(path, "utf8");
+        const opens = (content.match(/{/g) ?? []).length;
+        const closes = (content.match(/}/g) ?? []).length;
+
+        if (opens !== closes) {
+          invalidOutputs.push(path);
+        }
+      }
     }
   }
 

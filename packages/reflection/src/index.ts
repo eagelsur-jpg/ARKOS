@@ -5,6 +5,7 @@ export interface ReflectionReport {
   tasksFailed: number;
   generatedFiles: string[];
   createdFiles: string[];
+  modifiedFiles: string[];
   skippedFiles: string[];
   failedFiles: string[];
   executionTime: number;
@@ -26,6 +27,7 @@ interface ReflectableExecution {
   success: boolean;
   message: string;
   createdFiles: string[];
+  modifiedFiles: string[];
   skippedFiles: string[];
   failedFiles: string[];
 }
@@ -90,6 +92,7 @@ export class ArkosReflection {
       tasksFailed,
       generatedFiles,
       createdFiles: input.execution.createdFiles,
+      modifiedFiles: input.execution.modifiedFiles,
       skippedFiles: input.execution.skippedFiles,
       failedFiles: input.execution.failedFiles,
       executionTime: input.executionTime,

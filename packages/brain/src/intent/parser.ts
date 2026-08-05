@@ -2,6 +2,18 @@ import { tokenize } from "./tokenizer";
 import { Intent } from "./intent";
 import { validateGrammar } from "./grammar";
 
+const KNOWN_RESOURCES = ["service", "agent", "repository", "controller", "middleware"];
+
+function resolveResource(words: string[]): string {
+  const candidate = words[1];
+
+  if (candidate && KNOWN_RESOURCES.includes(candidate)) {
+    return candidate;
+  }
+
+  return words.includes("agent") ? "agent" : "service";
+}
+
 export function parseIntent(input: string): Intent {
   // Legacy CLI syntax:
   // arkos make service auth
@@ -27,10 +39,7 @@ export function parseIntent(input: string): Intent {
       ? "make"
       : "make";
 
-  const resource =
-    words.includes("agent")
-      ? "agent"
-      : "service";
+  const resource = resolveResource(words);
 
   const name = words.at(-1) ?? "app";
 

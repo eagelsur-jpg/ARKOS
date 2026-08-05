@@ -18,16 +18,74 @@ program
 
 program
   .command("doctor")
-  .action(() => {
+  .action(async () => {
     const status = core.doctor();
+    const brain = new Brain();
+    const understanding = await brain.inspect();
+    const { projectMap, architectureHealth, technicalDebt, safeRefactorPlans } = understanding;
 
     console.log("\n🚀 ARKOS Doctor\n");
+
+    console.log("Repository Status\n");
     console.log(status.git ? "✓ Git" : "✗ Git");
     console.log(status.typescript ? "✓ TypeScript" : "✗ TypeScript");
     console.log(status.workspace ? "✓ Workspace" : "✗ Workspace");
     console.log(status.cli ? "✓ CLI" : "✗ CLI");
     console.log("");
     console.log(status.healthy ? "✅ System Healthy" : "❌ System Broken");
+
+    console.log("\nArchitecture Health\n");
+    console.log(`Score: ${architectureHealth.score} (${architectureHealth.grade})`);
+
+    console.log("\nCritical Problems\n");
+    const criticalProblems: string[] = [];
+    projectMap.circularDependencies.forEach(cycle =>
+      criticalProblems.push(`Circular dependency: ${cycle.join(" → ")}`)
+    );
+    projectMap.layerViolations.forEach(v =>
+      criticalProblems.push(`Layer violation: ${v.from} → ${v.to} (${v.reason})`)
+    );
+    if (criticalProblems.length) {
+      criticalProblems.forEach(problem => console.log(`✗ ${problem}`));
+    } else {
+      console.log("✓ none");
+    }
+
+    console.log("\nWarnings\n");
+    const warnings: string[] = [];
+    projectMap.orphanPackages.forEach(name => warnings.push(`Orphan package: @arkos/${name}`));
+    projectMap.deadExports.forEach(deadExport =>
+      warnings.push(`Dead export: ${deadExport.export} in ${deadExport.package}`)
+    );
+    technicalDebt.findings
+      .filter(finding => finding.category !== "dead-code")
+      .forEach(finding => warnings.push(`${finding.category}: ${finding.package} — ${finding.detail}`));
+    if (warnings.length) {
+      warnings.forEach(warning => console.log(`⚠ ${warning}`));
+    } else {
+      console.log("✓ none");
+    }
+
+    console.log("\nSuggested Fix Order\n");
+    if (!safeRefactorPlans.length) {
+      console.log("✓ none");
+    } else {
+      const priorityOrder: Array<"high" | "medium" | "low"> = ["high", "medium", "low"];
+      const ordered = priorityOrder.flatMap(priority =>
+        safeRefactorPlans.filter(plan => plan.priority === priority)
+      );
+      ordered.forEach((plan, i) =>
+        console.log(`${i + 1}. [${plan.priority.toUpperCase()}] ${plan.title} (risk: ${plan.risk.toUpperCase()})`)
+      );
+    }
+
+    console.log("\nEstimated Overall Risk\n");
+    const riskRank: Record<"low" | "medium" | "high", number> = { low: 1, medium: 2, high: 3 };
+    const overallRisk = safeRefactorPlans.reduce<"low" | "medium" | "high">(
+      (worst, plan) => (riskRank[plan.risk] > riskRank[worst] ? plan.risk : worst),
+      "low"
+    );
+    console.log(overallRisk.toUpperCase());
   });
 
 program

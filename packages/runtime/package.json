@@ -8,11 +8,11 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@arkos/compiler": "*",
-    "@arkos/test-runner": "*",
-    "@arkos/linter": "*",
-    "@arkos/formatter": "*",
-    "@arkos/security": "*",
-    "@arkos/git": "*"
+    "@arkos/compiler": "workspace:*",
+    "@arkos/test-runner": "workspace:*",
+    "@arkos/linter": "workspace:*",
+    "@arkos/formatter": "workspace:*",
+    "@arkos/security": "workspace:*",
+    "@arkos/git": "workspace:*"
   }
 }

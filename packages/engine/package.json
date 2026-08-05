@@ -8,6 +8,6 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@arkos/brain": "*"
+    "@arkos/brain": "workspace:*"
   }
 }

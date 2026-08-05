@@ -4,7 +4,7 @@ import { createPlan } from "./planner";
 import { understand } from "./understand";
 import { reason } from "./reason";
 import { createPlanningContext } from "./planner-v2";
-import { ArkosPlanner } from "../../planner/src";
+import { ArkosPlanner } from "@arkos/planner";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
 export class Brain implements BrainEngine {

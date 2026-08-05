@@ -8,9 +8,9 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@arkos/brain": "*",
-    "@arkos/output": "*",
-    "@arkos/templates": "*",
-    "@arkos/validator": "*"
+    "@arkos/brain": "workspace:*",
+    "@arkos/output": "workspace:*",
+    "@arkos/templates": "workspace:*",
+    "@arkos/validator": "workspace:*"
   }
 }

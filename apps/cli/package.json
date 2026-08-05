@@ -11,10 +11,10 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@arkos/core": "*",
-    "@arkos/workflow": "*",
-    "@arkos/engine": "*",
-    "@arkos/brain": "*",
-    "@arkos/generator": "*"
+    "@arkos/core": "workspace:*",
+    "@arkos/workflow": "workspace:*",
+    "@arkos/engine": "workspace:*",
+    "@arkos/brain": "workspace:*",
+    "@arkos/generator": "workspace:*"
   }
 }

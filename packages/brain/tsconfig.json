@@ -13,6 +13,9 @@
     },
     {
       "path": "../world-model"
+    },
+    {
+      "path": "../planner"
     }
   ]
 }

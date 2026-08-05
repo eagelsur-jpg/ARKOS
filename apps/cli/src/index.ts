@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ArkosCore } from "@arkos/core";
 import { loadWorkflow } from "@arkos/workflow";
-import { Brain } from "@arkos/brain";
+import { Brain, traceEntity } from "@arkos/brain";
 import { executePlan } from "@arkos/generator";
 import { RepositorySymbolIndex } from "@arkos/repository";
 
@@ -503,6 +503,41 @@ program
   });
 
 
+
+program
+  .command("trace <query>")
+  .action(async (query: string) => {
+    const brain = new Brain();
+    const understanding = await brain.inspect();
+    const trace = traceEntity(understanding.projectMap, query);
+
+    console.log(`\n🔍 ARKOS Trace: ${query}\n`);
+
+    if (!trace) {
+      console.log(`✗ No package or export named "${query}" found in the project map.`);
+      return;
+    }
+
+    console.log(`Matched: ${trace.matchedPackage}${trace.matchedExport ? ` (export: ${trace.matchedExport})` : ""}`);
+
+    console.log("\nDependencies\n");
+    console.log(trace.dependencies.length ? trace.dependencies.join(", ") : "✓ none");
+
+    console.log("\nDependents\n");
+    console.log(trace.dependents.length ? trace.dependents.join(", ") : "✓ none");
+
+    console.log("\nInternal imports\n");
+    console.log(trace.internalImports.length ? trace.internalImports.join(", ") : "✓ none");
+
+    console.log("\nExport chain\n");
+    console.log(trace.exportChain.length ? trace.exportChain.join(", ") : "✓ none");
+
+    console.log("\nAffected packages\n");
+    console.log(trace.affectedPackages.length ? trace.affectedPackages.join(", ") : "✓ none");
+
+    console.log("\nArchitecture layer\n");
+    console.log(trace.architectureLayer);
+  });
 
 program
   .command("graph")

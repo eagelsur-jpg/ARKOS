@@ -148,6 +148,18 @@ function countResourceInstances(resource: string): number {
     .length;
 }
 
+function renderCycle(cycle: string[]): string[] {
+  const lines: string[] = [cycle[0]];
+  let indent = 0;
+
+  for (let i = 1; i < cycle.length; i++) {
+    indent = i === 1 ? 1 : indent + 5;
+    lines.push(`${" ".repeat(indent)}└── ${cycle[i]}`);
+  }
+
+  return lines;
+}
+
 program
   .command("inspect")
   .action(async () => {
@@ -197,6 +209,16 @@ program
         console.log(` ${branch} ${dep}`);
       });
       console.log("");
+    }
+
+    console.log("\nCircular Dependencies\n");
+    if (!projectMap.circularDependencies.length) {
+      console.log("✓ none");
+    } else {
+      projectMap.circularDependencies.forEach(cycle => {
+        renderCycle(cycle).forEach(line => console.log(line));
+        console.log("");
+      });
     }
   });
 

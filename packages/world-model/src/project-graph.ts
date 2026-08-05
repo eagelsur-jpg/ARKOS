@@ -15,6 +15,12 @@ export interface ProjectGraph {
   packages: PackageNode[];
 }
 
+export interface InternalDependencyEntry {
+  package: string;
+  dependencies: string[];
+  dependents: string[];
+}
+
 export interface ProjectMap {
   packages: PackageNode[];
   dependencyGraph: Record<string, string[]>;
@@ -24,6 +30,7 @@ export interface ProjectMap {
   orphanPackages: string[];
   recommendations: string[];
   directoryTree: string[];
+  internalDependencyGraph: InternalDependencyEntry[];
 }
 
 function readJsonSafe(file: string): any {
@@ -244,6 +251,23 @@ function buildDirectoryTree(root: string): string[] {
   return dirs.sort();
 }
 
+function buildInternalDependencyGraph(nodes: PackageNode[]): InternalDependencyEntry[] {
+  const dependents = new Map<string, string[]>();
+
+  for (const node of nodes) {
+    for (const dep of node.dependencies) {
+      if (!dependents.has(dep)) dependents.set(dep, []);
+      dependents.get(dep)!.push(node.name);
+    }
+  }
+
+  return nodes.map(node => ({
+    package: node.name,
+    dependencies: [...node.dependencies],
+    dependents: (dependents.get(node.name) ?? []).sort(),
+  }));
+}
+
 export function buildProjectMap(root: string): ProjectMap {
   const nodes = collectAllNodes(root);
   const dependencyGraph = buildDependencyGraph(nodes);
@@ -257,5 +281,6 @@ export function buildProjectMap(root: string): ProjectMap {
     orphanPackages: findOrphanPackages(nodes),
     recommendations: buildRecommendations(nodes, root),
     directoryTree: buildDirectoryTree(root),
+    internalDependencyGraph: buildInternalDependencyGraph(nodes),
   };
 }

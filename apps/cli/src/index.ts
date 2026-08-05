@@ -186,6 +186,18 @@ program
     } else {
       console.log("none");
     }
+
+    console.log("\nInternal Dependency Graph\n");
+    for (const entry of projectMap.internalDependencyGraph) {
+      if (!entry.dependencies.length) continue;
+
+      console.log(entry.package);
+      entry.dependencies.forEach((dep, i) => {
+        const branch = i === entry.dependencies.length - 1 ? "└─" : "├─";
+        console.log(` ${branch} ${dep}`);
+      });
+      console.log("");
+    }
   });
 
 

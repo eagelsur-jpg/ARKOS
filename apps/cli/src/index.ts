@@ -85,6 +85,21 @@ program
     if (result.validation?.invalidOutputs.length) {
       console.log("Invalid outputs:", result.validation.invalidOutputs.join(", "));
     }
+
+    console.log("\n🪞 Reflection\n");
+    console.log(result.reflection?.executionSuccess ? "✓ Execution succeeded" : "✗ Execution did not succeed");
+    console.log(result.reflection?.validationSuccess ? "✓ Validation succeeded" : "✗ Validation did not succeed");
+    console.log(`Tasks completed: ${result.reflection?.tasksCompleted ?? 0}`);
+    console.log(`Tasks failed: ${result.reflection?.tasksFailed ?? 0}`);
+    console.log(`Generated files: ${result.reflection?.generatedFiles.join(", ") || "none"}`);
+    console.log(`Execution time: ${result.reflection?.executionTime ?? 0}ms`);
+    console.log(`Confidence score: ${result.reflection?.confidenceScore ?? 0}`);
+    console.log(`Improvement suggestions: ${result.reflection?.improvementSuggestions.join("; ")}`);
+
+    console.log("\n📚 Learning\n");
+    console.log(`Lessons learned: ${result.learning?.lessonsLearned.join("; ")}`);
+    console.log(`Repeated failures: ${result.learning?.repeatedFailures.length ? result.learning.repeatedFailures.join("; ") : "none"}`);
+    console.log(`Recommendations: ${result.learning?.recommendations.join("; ")}`);
   });
 
 program

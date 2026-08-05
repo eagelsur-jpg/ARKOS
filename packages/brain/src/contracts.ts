@@ -1,4 +1,6 @@
 import type { ExecutionResult } from "@arkos/executor";
+import type { ReflectionReport } from "@arkos/reflection";
+import type { LearningReport } from "@arkos/learning";
 import type { ValidationResult } from "./validate";
 
 export interface BrainGoal {
@@ -12,6 +14,8 @@ export interface BrainResult {
   reasoning: string[];
   execution?: ExecutionResult;
   validation?: ValidationResult;
+  reflection?: ReflectionReport;
+  learning?: LearningReport;
 }
 
 export interface BrainEngine {

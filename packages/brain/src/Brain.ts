@@ -6,6 +6,8 @@ import { reason } from "./reason";
 import { createPlanningContext } from "./planner-v2";
 import { ArkosPlanner } from "@arkos/planner";
 import { ArkosExecutor } from "@arkos/executor";
+import { ArkosReflection } from "@arkos/reflection";
+import { ArkosLearning } from "@arkos/learning";
 import { validateExecution } from "./validate";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
@@ -14,6 +16,8 @@ export class Brain implements BrainEngine {
   private readonly observer = new RepositoryObserver();
   private readonly planner = new ArkosPlanner();
   private readonly executor = new ArkosExecutor();
+  private readonly reflection = new ArkosReflection();
+  private readonly learning = new ArkosLearning();
 
   async reason(input: BrainGoal): Promise<BrainResult> {
     const world = await this.observer.observe(process.cwd());
@@ -54,15 +58,28 @@ export class Brain implements BrainEngine {
       this.knowledge
     );
 
+    const startedAt = Date.now();
     const execution = await this.executor.execute(plan);
     const validation = validateExecution(plan, execution);
+    const executionTime = Date.now() - startedAt;
+
+    const reflection = this.reflection.analyze({
+      plan,
+      execution,
+      validation,
+      executionTime
+    });
+
+    const learning = this.learning.learn(reflection);
 
     return {
       plan,
       confidence: 1,
       reasoning: ["Intent parsed successfully."],
       execution,
-      validation
+      validation,
+      reflection,
+      learning
     };
   }
 

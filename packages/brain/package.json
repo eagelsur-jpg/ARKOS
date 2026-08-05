@@ -12,6 +12,8 @@
     "@arkos/knowledge": "workspace:*",
     "@arkos/world-model": "workspace:*",
     "@arkos/planner": "workspace:*",
-    "@arkos/executor": "workspace:*"
+    "@arkos/executor": "workspace:*",
+    "@arkos/reflection": "workspace:*",
+    "@arkos/learning": "workspace:*"
   }
 }

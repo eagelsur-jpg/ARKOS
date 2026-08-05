@@ -296,6 +296,25 @@ program
     } else {
       understanding.architectureHealth.findings.forEach(finding => console.log(`• ${finding}`));
     }
+
+    console.log("\nArchitecture Recommendations\n");
+    if (!understanding.architectureRecommendations.length) {
+      console.log("✓ none");
+    } else {
+      const priorities: Array<"high" | "medium" | "low"> = ["high", "medium", "low"];
+      let first = true;
+      for (const priority of priorities) {
+        const items = understanding.architectureRecommendations.filter(rec => rec.priority === priority);
+        if (!items.length) continue;
+
+        if (!first) console.log("");
+        first = false;
+
+        console.log(priority.toUpperCase());
+        console.log("");
+        items.forEach(item => console.log(item.description));
+      }
+    }
   });
 
 

@@ -1,5 +1,6 @@
 import type { ProjectMap, WorldModel } from "@arkos/world-model";
 import { computeArchitectureHealth, ArchitectureHealth } from "./architecture-health";
+import { generateArchitectureRecommendations, ArchitectureRecommendation } from "./architecture-recommendations";
 
 export interface ProjectUnderstanding {
   projectName: string;
@@ -11,6 +12,7 @@ export interface ProjectUnderstanding {
   fileCount: number;
   projectMap: ProjectMap;
   architectureHealth: ArchitectureHealth;
+  architectureRecommendations: ArchitectureRecommendation[];
   summary: string;
 }
 
@@ -22,6 +24,8 @@ export function understand(world: WorldModel): ProjectUnderstanding {
     ? ` ${world.projectMap.circularDependencies.length} circular dependency chain(s) detected.`
     : "";
 
+  const architectureHealth = computeArchitectureHealth(world.projectMap);
+
   return {
     projectName: world.projectName,
     packageManager: world.packageManager,
@@ -31,7 +35,8 @@ export function understand(world: WorldModel): ProjectUnderstanding {
     packageCount: world.structure.packageDirs.length,
     fileCount: world.structure.fileCount,
     projectMap: world.projectMap,
-    architectureHealth: computeArchitectureHealth(world.projectMap),
+    architectureHealth,
+    architectureRecommendations: generateArchitectureRecommendations(world.projectMap, architectureHealth),
     summary:
       `${world.projectName} is a ${world.projectMap.architecture} managed with ${world.packageManager}, ` +
       `containing ${world.structure.packageDirs.length} packages and ${world.structure.fileCount} files. ` +

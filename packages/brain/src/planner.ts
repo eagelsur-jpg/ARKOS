@@ -4,6 +4,10 @@ import { ActionType, ExecutionPlan } from "./plan";
 import { parseIntent } from "./intent";
 import { Knowledge } from "@arkos/knowledge";
 
+function pluralizeResource(resource: string): string {
+  return resource === "repository" ? "repositories" : `${resource}s`;
+}
+
 export function createPlan(
   request: BrainRequest,
   knowledge: Knowledge
@@ -13,7 +17,7 @@ export function createPlan(
   // Consult Knowledge (future planning rules/templates)
   knowledge.getTemplates();
 
-  const basePath = `packages/${intent.resource}s/${intent.name}`;
+  const basePath = `packages/${pluralizeResource(intent.resource)}/${intent.name}`;
 
   return {
     id: randomUUID(),
@@ -50,7 +54,7 @@ export function createPlan(
         id: randomUUID(),
         type: ActionType.REGISTER_EXPORT,
         payload: {
-          target: `packages/${intent.resource}s/index.ts`,
+          target: `packages/${pluralizeResource(intent.resource)}/index.ts`,
         },
         dependsOn: [],
         status: "pending",

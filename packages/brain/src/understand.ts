@@ -3,6 +3,7 @@ import { computeArchitectureHealth, ArchitectureHealth } from "./architecture-he
 import { generateArchitectureRecommendations, ArchitectureRecommendation } from "./architecture-recommendations";
 import { generateRefactoringOpportunities, RefactoringOpportunity } from "./refactoring-opportunities";
 import { analyzeTechnicalDebt, TechnicalDebtReport } from "./technical-debt";
+import { generateSafeRefactorPlans, SafeRefactorPlan } from "./refactor-planner";
 
 export interface ProjectUnderstanding {
   projectName: string;
@@ -17,6 +18,7 @@ export interface ProjectUnderstanding {
   architectureRecommendations: ArchitectureRecommendation[];
   refactoringOpportunities: RefactoringOpportunity[];
   technicalDebt: TechnicalDebtReport;
+  safeRefactorPlans: SafeRefactorPlan[];
   summary: string;
 }
 
@@ -43,6 +45,7 @@ export function understand(world: WorldModel): ProjectUnderstanding {
     architectureRecommendations: generateArchitectureRecommendations(world.projectMap, architectureHealth),
     refactoringOpportunities: generateRefactoringOpportunities(world.projectMap),
     technicalDebt: analyzeTechnicalDebt(world.projectMap),
+    safeRefactorPlans: generateSafeRefactorPlans(world.projectMap),
     summary:
       `${world.projectName} is a ${world.projectMap.architecture} managed with ${world.packageManager}, ` +
       `containing ${world.structure.packageDirs.length} packages and ${world.structure.fileCount} files. ` +

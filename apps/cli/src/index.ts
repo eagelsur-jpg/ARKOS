@@ -354,6 +354,28 @@ program
         console.log(`  └── ${finding.detail}`);
       });
     }
+
+    console.log("\nSafe Refactor Plans\n");
+    if (!understanding.safeRefactorPlans.length) {
+      console.log("✓ none");
+    } else {
+      understanding.safeRefactorPlans.forEach((plan, i) => {
+        if (i > 0) console.log("");
+        console.log(`${plan.priority.toUpperCase()} — ${plan.title}`);
+        console.log("");
+        console.log(`Risk: ${plan.risk.toUpperCase()}`);
+        console.log(plan.riskExplanation);
+        console.log("");
+        console.log("Steps");
+        console.log("");
+        plan.steps.forEach((step, idx) => {
+          console.log(`${idx + 1}. ${step.action}`);
+          if (step.files.length) console.log(`   files: ${step.files.join(", ")}`);
+          console.log(`   reason: ${step.reason}`);
+          console.log(`   expected impact: ${step.expectedImpact}`);
+        });
+      });
+    }
   });
 
 

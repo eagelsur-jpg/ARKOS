@@ -100,12 +100,21 @@ importers:
 
   packages/brain:
     dependencies:
+      '@arkos/executor':
+        specifier: workspace:*
+        version: link:../executor
       '@arkos/knowledge':
         specifier: workspace:*
         version: link:../knowledge
+      '@arkos/learning':
+        specifier: workspace:*
+        version: link:../learning
       '@arkos/planner':
         specifier: workspace:*
         version: link:../planner
+      '@arkos/reflection':
+        specifier: workspace:*
+        version: link:../reflection
       '@arkos/world-model':
         specifier: workspace:*
         version: link:../world-model

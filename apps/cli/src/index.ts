@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { Command } from "commander";
+import fs from "node:fs";
 import path from "node:path";
 import { ArkosCore } from "@arkos/core";
 import { loadWorkflow } from "@arkos/workflow";
@@ -129,6 +130,63 @@ program
     console.log(`\n✅ Generated ${resource}: ${name}`);
   });
 
+
+const RESOURCE_KINDS = ["service", "repository", "controller", "agent", "middleware"];
+
+function pluralizeResourceKind(resource: string): string {
+  return resource === "repository" ? "repositories" : `${resource}s`;
+}
+
+function countResourceInstances(resource: string): number {
+  const dir = path.join(process.cwd(), "packages", pluralizeResourceKind(resource));
+
+  if (!fs.existsSync(dir)) return 0;
+
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .length;
+}
+
+program
+  .command("inspect")
+  .action(async () => {
+    const brain = new Brain();
+    const understanding = await brain.inspect();
+    const projectMap = understanding.projectMap;
+
+    const packageCount = projectMap.packages.filter(p => p.kind === "package").length;
+    const appCount = projectMap.packages.filter(p => p.kind === "app").length;
+
+    console.log("\nProject Summary\n");
+    console.log(`Architecture: ${projectMap.architecture}`);
+    console.log(`Language: ${understanding.languages[0] ?? "Unknown"}`);
+    console.log(`Packages: ${packageCount}`);
+    console.log(`Apps: ${appCount}`);
+    console.log("");
+
+    for (const resource of RESOURCE_KINDS) {
+      const label = pluralizeResourceKind(resource);
+      console.log(`${label.charAt(0).toUpperCase() + label.slice(1)}: ${countResourceInstances(resource)}`);
+    }
+
+    console.log("");
+    console.log(`Circular dependencies: ${projectMap.circularDependencies.length}`);
+
+    console.log("\nOrphan packages:");
+    if (projectMap.orphanPackages.length) {
+      projectMap.orphanPackages.forEach(name => console.log(`- ${name}`));
+    } else {
+      console.log("none");
+    }
+
+    console.log("\nRecommendations:");
+    if (projectMap.recommendations.length) {
+      projectMap.recommendations.forEach(rec => console.log(`- ${rec}`));
+    } else {
+      console.log("none");
+    }
+  });
 
 
 

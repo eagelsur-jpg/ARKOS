@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { buildProjectGraph } from "./project-graph";
+import { buildProjectGraph, buildProjectMap, ProjectMap } from "./project-graph";
 
 export * from "./project-graph";
 
@@ -31,6 +31,7 @@ export interface WorldModel {
   languages: DetectedLanguage[];
   frameworks: DetectedFramework[];
   structure: RepositoryStructure;
+  projectMap: ProjectMap;
 }
 
 const LANGUAGE_EXTENSIONS: Record<string, string> = {
@@ -151,22 +152,26 @@ export class RepositoryObserver {
     walk(root);
 
     const rootPackageJson = readJsonSafe(path.join(root, "package.json"));
+    const projectMap = buildProjectMap(root);
 
     return {
       projectName: rootPackageJson?.name ?? path.basename(root),
       root,
       packageManager: detectPackageManager(root),
       workspaceType: detectWorkspaceType(root),
-      languages: Array.from(languageCounts.entries()).map(([name, count]) => ({
-        name,
-        fileCount: count,
-      })),
+      languages: Array.from(languageCounts.entries())
+        .map(([name, count]) => ({
+          name,
+          fileCount: count,
+        }))
+        .sort((a, b) => b.fileCount - a.fileCount),
       frameworks: detectFrameworks(root, packageDirs, appDirs),
       structure: {
         packageDirs,
         appDirs,
         fileCount,
       },
+      projectMap,
     };
   }
 }

@@ -4,38 +4,258 @@ import path from "node:path";
 export interface PackageNode {
   name: string;
   path: string;
+  kind: "package" | "app";
   dependencies: string[];
+  externalDependencies: string[];
+  exports: string[];
+  entrypoint: string | null;
 }
 
 export interface ProjectGraph {
   packages: PackageNode[];
 }
 
-export function buildProjectGraph(root: string): ProjectGraph {
-  const packagesRoot = path.join(root, "packages");
+export interface ProjectMap {
+  packages: PackageNode[];
+  dependencyGraph: Record<string, string[]>;
+  architecture: string;
+  layers: string[];
+  circularDependencies: string[][];
+  orphanPackages: string[];
+  recommendations: string[];
+  directoryTree: string[];
+}
+
+function readJsonSafe(file: string): any {
+  if (!fs.existsSync(file)) return undefined;
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+function countSourceFiles(dir: string): number {
+  if (!fs.existsSync(dir)) return 0;
+  let count = 0;
+
+  const walk = (current: string) => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) continue;
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts")) {
+        count += 1;
+      }
+    }
+  };
+
+  walk(dir);
+  return count;
+}
+
+function extractExports(entrypoint: string | null): string[] {
+  if (!entrypoint || !fs.existsSync(entrypoint)) return [];
+
+  const source = fs.readFileSync(entrypoint, "utf8");
+  const names = new Set<string>();
+
+  for (const match of source.matchAll(/export\s+(?:declare\s+)?(?:class|function|interface|const|type|enum)\s+([A-Za-z0-9_]+)/g)) {
+    names.add(match[1]);
+  }
+
+  for (const match of source.matchAll(/export\s*\*\s*from\s*["']\.\/([^"']+)["']/g)) {
+    names.add(match[1]);
+  }
+
+  return Array.from(names);
+}
+
+function collectNode(root: string, dir: string, name: string, kind: "package" | "app"): PackageNode | null {
+  const pkg = readJsonSafe(path.join(dir, "package.json"));
+  if (!pkg) return null;
+
+  const depNames = Object.keys(pkg.dependencies ?? {});
+  const dependencies = depNames
+    .filter(d => d.startsWith("@arkos/"))
+    .map(d => d.replace("@arkos/", ""));
+  const externalDependencies = depNames.filter(d => !d.startsWith("@arkos/"));
+
+  const entrypointCandidate = path.join(dir, "src", "index.ts");
+  const entrypoint = fs.existsSync(entrypointCandidate) ? entrypointCandidate : null;
+
+  return {
+    name,
+    path: path.relative(root, dir),
+    kind,
+    dependencies,
+    externalDependencies,
+    exports: extractExports(entrypoint),
+    entrypoint: entrypoint ? path.relative(root, entrypoint) : null,
+  };
+}
+
+function collectAllNodes(root: string): PackageNode[] {
   const nodes: PackageNode[] = [];
 
-  if (!fs.existsSync(packagesRoot)) {
-    return { packages: [] };
+  const packagesRoot = path.join(root, "packages");
+  if (fs.existsSync(packagesRoot)) {
+    for (const dir of fs.readdirSync(packagesRoot)) {
+      const node = collectNode(root, path.join(packagesRoot, dir), dir, "package");
+      if (node) nodes.push(node);
+    }
   }
 
-  for (const dir of fs.readdirSync(packagesRoot)) {
-    const pkgJson = path.join(packagesRoot, dir, "package.json");
-
-    if (!fs.existsSync(pkgJson)) continue;
-
-    const pkg = JSON.parse(fs.readFileSync(pkgJson, "utf8"));
-
-    const deps = Object.keys(pkg.dependencies ?? {})
-      .filter((d) => d.startsWith("@arkos/"))
-      .map((d) => d.replace("@arkos/", ""));
-
-    nodes.push({
-      name: dir,
-      path: path.join("packages", dir),
-      dependencies: deps
-    });
+  const appsRoot = path.join(root, "apps");
+  if (fs.existsSync(appsRoot)) {
+    for (const dir of fs.readdirSync(appsRoot)) {
+      const node = collectNode(root, path.join(appsRoot, dir), dir, "app");
+      if (node) nodes.push(node);
+    }
   }
 
-  return { packages: nodes };
+  return nodes;
+}
+
+export function buildProjectGraph(root: string): ProjectGraph {
+  return { packages: collectAllNodes(root).filter(node => node.kind === "package") };
+}
+
+function buildDependencyGraph(nodes: PackageNode[]): Record<string, string[]> {
+  const graph: Record<string, string[]> = {};
+  for (const node of nodes) {
+    graph[node.name] = [...node.dependencies];
+  }
+  return graph;
+}
+
+function findCircularDependencies(graph: Record<string, string[]>): string[][] {
+  const cycles: string[][] = [];
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+
+  const visit = (name: string, stack: string[]) => {
+    if (visited.has(name)) return;
+
+    if (visiting.has(name)) {
+      const start = stack.indexOf(name);
+      cycles.push([...stack.slice(start), name]);
+      return;
+    }
+
+    visiting.add(name);
+    for (const dep of graph[name] ?? []) {
+      visit(dep, [...stack, name]);
+    }
+    visiting.delete(name);
+    visited.add(name);
+  };
+
+  for (const name of Object.keys(graph)) {
+    visit(name, []);
+  }
+
+  return cycles;
+}
+
+function findOrphanPackages(nodes: PackageNode[]): string[] {
+  const packageNodes = nodes.filter(n => n.kind === "package");
+  const appNodes = nodes.filter(n => n.kind === "app");
+
+  const reachable = new Set<string>();
+  const queue = appNodes.flatMap(app => app.dependencies);
+
+  while (queue.length) {
+    const name = queue.shift()!;
+    if (reachable.has(name)) continue;
+    reachable.add(name);
+    const node = packageNodes.find(p => p.name === name);
+    if (node) queue.push(...node.dependencies);
+  }
+
+  return packageNodes
+    .filter(node => !reachable.has(node.name))
+    .map(node => node.name)
+    .sort();
+}
+
+function detectLayers(nodes: PackageNode[]): string[] {
+  const layers = new Set<string>();
+  const packageNodes = nodes.filter(n => n.kind === "package");
+
+  if (nodes.some(n => n.kind === "app")) layers.add("Entrypoints");
+  if (packageNodes.some(n => n.dependencies.length >= 2)) layers.add("Orchestration");
+  if (packageNodes.some(n => n.dependencies.length === 0)) layers.add("Foundation");
+  if (packageNodes.some(n => n.dependencies.length === 1)) layers.add("Services");
+
+  return Array.from(layers);
+}
+
+function buildRecommendations(nodes: PackageNode[], root: string): string[] {
+  const recommendations: string[] = [];
+  const packageNodes = nodes.filter(n => n.kind === "package");
+
+  const sizes = packageNodes.map(node => ({
+    name: node.name,
+    fileCount: countSourceFiles(path.join(root, node.path)),
+  }));
+
+  const totalFiles = sizes.reduce((sum, s) => sum + s.fileCount, 0);
+  const average = sizes.length ? totalFiles / sizes.length : 0;
+
+  for (const size of sizes) {
+    if (size.fileCount > average * 2 && size.fileCount >= 5) {
+      recommendations.push(`${size.name} is becoming large (${size.fileCount} files)`);
+    }
+  }
+
+  for (const node of packageNodes) {
+    if (node.dependencies.length >= 4) {
+      recommendations.push(`${node.name} has high internal coupling (${node.dependencies.length} dependencies); consider decomposing`);
+    }
+  }
+
+  for (const node of packageNodes) {
+    const templatesDir = path.join(root, node.path, "src", "templates");
+    if (fs.existsSync(templatesDir) && countSourceFiles(templatesDir) >= 3) {
+      recommendations.push(`split ${node.name} templates`);
+    }
+  }
+
+  return recommendations;
+}
+
+function buildDirectoryTree(root: string): string[] {
+  const dirs: string[] = [];
+
+  const walk = (current: string) => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) continue;
+
+      const full = path.join(current, entry.name);
+      dirs.push(path.relative(root, full));
+      walk(full);
+    }
+  };
+
+  walk(root);
+  return dirs.sort();
+}
+
+export function buildProjectMap(root: string): ProjectMap {
+  const nodes = collectAllNodes(root);
+  const dependencyGraph = buildDependencyGraph(nodes);
+
+  return {
+    packages: nodes,
+    dependencyGraph,
+    architecture: fs.existsSync(path.join(root, "packages")) ? "Monorepo" : "Single package",
+    layers: detectLayers(nodes),
+    circularDependencies: findCircularDependencies(dependencyGraph),
+    orphanPackages: findOrphanPackages(nodes),
+    recommendations: buildRecommendations(nodes, root),
+    directoryTree: buildDirectoryTree(root),
+  };
 }

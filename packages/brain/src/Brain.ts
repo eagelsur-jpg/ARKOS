@@ -1,7 +1,7 @@
 import { Knowledge } from "@arkos/knowledge";
 import { RepositoryObserver } from "@arkos/world-model";
 import { createPlan } from "./planner";
-import { understand } from "./understand";
+import { understand, ProjectUnderstanding } from "./understand";
 import { reason } from "./reason";
 import { createPlanningContext } from "./planner-v2";
 import { ArkosPlanner } from "@arkos/planner";
@@ -103,5 +103,10 @@ export class Brain implements BrainEngine {
 
   think(request: { intent: string; context?: Record<string, unknown> }) {
     return createPlan(request, this.knowledge);
+  }
+
+  async inspect(): Promise<ProjectUnderstanding> {
+    const world = await this.observer.observe(process.cwd());
+    return understand(world);
   }
 }

@@ -1,4 +1,4 @@
-import type { WorldModel } from "@arkos/world-model";
+import type { ProjectMap, WorldModel } from "@arkos/world-model";
 
 export interface ProjectUnderstanding {
   projectName: string;
@@ -8,12 +8,17 @@ export interface ProjectUnderstanding {
   frameworks: string[];
   packageCount: number;
   fileCount: number;
+  projectMap: ProjectMap;
   summary: string;
 }
 
 export function understand(world: WorldModel): ProjectUnderstanding {
   const languages = world.languages.map(l => l.name);
   const frameworks = world.frameworks.map(f => f.name);
+
+  const architectureNote = world.projectMap.circularDependencies.length
+    ? ` ${world.projectMap.circularDependencies.length} circular dependency chain(s) detected.`
+    : "";
 
   return {
     projectName: world.projectName,
@@ -23,10 +28,11 @@ export function understand(world: WorldModel): ProjectUnderstanding {
     frameworks,
     packageCount: world.structure.packageDirs.length,
     fileCount: world.structure.fileCount,
+    projectMap: world.projectMap,
     summary:
-      `${world.projectName} is a ${world.workspaceType} managed with ${world.packageManager}, ` +
+      `${world.projectName} is a ${world.projectMap.architecture} managed with ${world.packageManager}, ` +
       `containing ${world.structure.packageDirs.length} packages and ${world.structure.fileCount} files. ` +
       `Languages: ${languages.join(", ") || "none detected"}. ` +
-      `Frameworks: ${frameworks.join(", ") || "none detected"}.`
+      `Frameworks: ${frameworks.join(", ") || "none detected"}.${architectureNote}`
   };
 }

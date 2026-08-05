@@ -315,6 +315,35 @@ program
         items.forEach(item => console.log(item.description));
       }
     }
+
+    console.log("\nRefactoring Opportunities\n");
+    if (!understanding.refactoringOpportunities.length) {
+      console.log("✓ none");
+    } else {
+      const priorities: Array<"high" | "medium" | "low"> = ["high", "medium", "low"];
+      let first = true;
+      for (const priority of priorities) {
+        const items = understanding.refactoringOpportunities.filter(op => op.priority === priority);
+        if (!items.length) continue;
+
+        if (!first) console.log("");
+        first = false;
+
+        console.log(priority.toUpperCase());
+        items.forEach(item => {
+          console.log("");
+          console.log(item.title);
+          console.log("");
+          console.log("Impact");
+          console.log("");
+          console.log(item.estimatedImpact);
+          console.log("");
+          console.log("Actions");
+          console.log("");
+          item.actions.forEach((action, i) => console.log(`${i + 1} ${action}`));
+        });
+      }
+    }
   });
 
 

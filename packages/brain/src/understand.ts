@@ -1,6 +1,7 @@
 import type { ProjectMap, WorldModel } from "@arkos/world-model";
 import { computeArchitectureHealth, ArchitectureHealth } from "./architecture-health";
 import { generateArchitectureRecommendations, ArchitectureRecommendation } from "./architecture-recommendations";
+import { generateRefactoringOpportunities, RefactoringOpportunity } from "./refactoring-opportunities";
 
 export interface ProjectUnderstanding {
   projectName: string;
@@ -13,6 +14,7 @@ export interface ProjectUnderstanding {
   projectMap: ProjectMap;
   architectureHealth: ArchitectureHealth;
   architectureRecommendations: ArchitectureRecommendation[];
+  refactoringOpportunities: RefactoringOpportunity[];
   summary: string;
 }
 
@@ -37,6 +39,7 @@ export function understand(world: WorldModel): ProjectUnderstanding {
     projectMap: world.projectMap,
     architectureHealth,
     architectureRecommendations: generateArchitectureRecommendations(world.projectMap, architectureHealth),
+    refactoringOpportunities: generateRefactoringOpportunities(world.projectMap),
     summary:
       `${world.projectName} is a ${world.projectMap.architecture} managed with ${world.packageManager}, ` +
       `containing ${world.structure.packageDirs.length} packages and ${world.structure.fileCount} files. ` +

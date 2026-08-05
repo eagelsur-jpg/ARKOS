@@ -6,6 +6,7 @@ import { reason } from "./reason";
 import { createPlanningContext } from "./planner-v2";
 import { ArkosPlanner } from "@arkos/planner";
 import { ArkosExecutor } from "@arkos/executor";
+import { validateExecution } from "./validate";
 import type { BrainEngine, BrainGoal, BrainResult } from "./contracts";
 
 export class Brain implements BrainEngine {
@@ -54,12 +55,14 @@ export class Brain implements BrainEngine {
     );
 
     const execution = await this.executor.execute(plan);
+    const validation = validateExecution(plan, execution);
 
     return {
       plan,
       confidence: 1,
       reasoning: ["Intent parsed successfully."],
-      execution
+      execution,
+      validation
     };
   }
 
@@ -71,8 +74,8 @@ export class Brain implements BrainEngine {
     return result;
   }
 
-  async validate(): Promise<boolean> {
-    return true;
+  async validate(result: BrainResult): Promise<boolean> {
+    return result.validation?.valid ?? true;
   }
 
   think(request: { intent: string; context?: Record<string, unknown> }) {

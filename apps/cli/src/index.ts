@@ -73,6 +73,18 @@ program
     console.log("\n⚙️  Execution\n");
     console.log(result.execution?.success ? "✓ Success" : "✗ Failed");
     console.log(result.execution?.message ?? "No execution result.");
+
+    console.log("\n🔎 Validation\n");
+    console.log(result.validation?.valid ? "✓ Valid" : "✗ Invalid");
+    if (result.validation?.missingFiles.length) {
+      console.log("Missing files:", result.validation.missingFiles.join(", "));
+    }
+    if (result.validation?.failedActions.length) {
+      console.log("Failed actions:", result.validation.failedActions.join(", "));
+    }
+    if (result.validation?.invalidOutputs.length) {
+      console.log("Invalid outputs:", result.validation.invalidOutputs.join(", "));
+    }
   });
 
 program

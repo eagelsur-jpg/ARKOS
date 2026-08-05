@@ -1,4 +1,5 @@
 import type { ExecutionResult } from "@arkos/executor";
+import type { ValidationResult } from "./validate";
 
 export interface BrainGoal {
   goal: string;
@@ -10,6 +11,7 @@ export interface BrainResult {
   confidence: number;
   reasoning: string[];
   execution?: ExecutionResult;
+  validation?: ValidationResult;
 }
 
 export interface BrainEngine {

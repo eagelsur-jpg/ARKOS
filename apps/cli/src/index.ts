@@ -239,6 +239,25 @@ program
         console.log("");
       });
     }
+
+    console.log("\nDead Exports\n");
+    if (!projectMap.deadExports.length) {
+      console.log("✓ none");
+    } else {
+      const grouped = new Map<string, string[]>();
+      projectMap.deadExports.forEach(deadExport => {
+        if (!grouped.has(deadExport.package)) grouped.set(deadExport.package, []);
+        grouped.get(deadExport.package)!.push(deadExport.export);
+      });
+
+      let first = true;
+      for (const [pkg, names] of grouped) {
+        if (!first) console.log("");
+        first = false;
+        console.log(pkg);
+        names.forEach(name => console.log(`  └── ${name}`));
+      }
+    }
   });
 
 

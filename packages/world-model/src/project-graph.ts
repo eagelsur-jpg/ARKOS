@@ -27,6 +27,11 @@ export interface LayerViolation {
   reason: string;
 }
 
+export interface DeadExport {
+  package: string;
+  export: string;
+}
+
 export interface ProjectMap {
   packages: PackageNode[];
   dependencyGraph: Record<string, string[]>;
@@ -38,6 +43,7 @@ export interface ProjectMap {
   directoryTree: string[];
   internalDependencyGraph: InternalDependencyEntry[];
   layerViolations: LayerViolation[];
+  deadExports: DeadExport[];
 }
 
 function readJsonSafe(file: string): any {
@@ -186,6 +192,75 @@ function findLayerViolations(nodes: PackageNode[]): LayerViolation[] {
   }
 
   return violations;
+}
+
+function collectNamedExports(entrypoint: string | null): string[] {
+  if (!entrypoint || !fs.existsSync(entrypoint)) return [];
+
+  const source = fs.readFileSync(entrypoint, "utf8");
+  const names = new Set<string>();
+
+  for (const match of source.matchAll(/export\s+(?:declare\s+)?(?:class|function|interface|const|type|enum)\s+([A-Za-z0-9_]+)/g)) {
+    names.add(match[1]);
+  }
+
+  return Array.from(names);
+}
+
+function collectWorkspaceImportedNames(root: string): Map<string, Set<string>> {
+  const usage = new Map<string, Set<string>>();
+
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) continue;
+
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.name.endsWith(".ts")) {
+        const source = fs.readFileSync(full, "utf8");
+        for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]+)\}\s*from\s*["']@arkos\/([A-Za-z0-9_-]+)["']/g)) {
+          const pkg = match[2];
+          const names = match[1]
+            .split(",")
+            .map(name => name.trim().split(/\s+as\s+/)[0].trim())
+            .filter(Boolean);
+
+          if (!usage.has(pkg)) usage.set(pkg, new Set());
+          for (const name of names) usage.get(pkg)!.add(name);
+        }
+      }
+    }
+  };
+
+  for (const dir of [path.join(root, "packages"), path.join(root, "apps")]) {
+    if (fs.existsSync(dir)) walk(dir);
+  }
+
+  return usage;
+}
+
+function findDeadExports(nodes: PackageNode[], root: string): DeadExport[] {
+  const usage = collectWorkspaceImportedNames(root);
+  const deadExports: DeadExport[] = [];
+
+  for (const node of nodes) {
+    if (node.kind !== "package") continue;
+
+    const entrypoint = node.entrypoint ? path.join(root, node.entrypoint) : null;
+    const exportedNames = collectNamedExports(entrypoint);
+    const used = usage.get(node.name) ?? new Set<string>();
+
+    for (const name of exportedNames) {
+      if (!used.has(name)) {
+        deadExports.push({ package: `@arkos/${node.name}`, export: name });
+      }
+    }
+  }
+
+  return deadExports.sort((a, b) =>
+    a.package === b.package ? a.export.localeCompare(b.export) : a.package.localeCompare(b.package)
+  );
 }
 
 function buildDependencyGraph(nodes: PackageNode[]): Record<string, string[]> {
@@ -337,5 +412,6 @@ export function buildProjectMap(root: string): ProjectMap {
     directoryTree: buildDirectoryTree(root),
     internalDependencyGraph: buildInternalDependencyGraph(nodes),
     layerViolations: findLayerViolations(nodes),
+    deadExports: findDeadExports(nodes, root),
   };
 }

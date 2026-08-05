@@ -4,14 +4,24 @@ import { validateGrammar } from "./grammar";
 
 const KNOWN_RESOURCES = ["service", "agent", "repository", "controller", "middleware"];
 
-function resolveResource(words: string[]): string {
-  const candidate = words[1];
+function resolveResourceAndName(words: string[]): { resource: string; name: string } {
+  const second = words[1];
+  const last = words.at(-1);
 
-  if (candidate && KNOWN_RESOURCES.includes(candidate)) {
-    return candidate;
+  // "create <name> <resource>" e.g. "create auth service", "create logger service"
+  if (last && KNOWN_RESOURCES.includes(last) && second && second !== last) {
+    return { resource: last, name: second };
   }
 
-  return words.includes("agent") ? "agent" : "service";
+  // "create <resource> <name>" e.g. "create repository payment"
+  if (second && KNOWN_RESOURCES.includes(second)) {
+    return { resource: second, name: last ?? "app" };
+  }
+
+  return {
+    resource: words.includes("agent") ? "agent" : "service",
+    name: last ?? "app",
+  };
 }
 
 export function parseIntent(input: string): Intent {
@@ -39,9 +49,7 @@ export function parseIntent(input: string): Intent {
       ? "make"
       : "make";
 
-  const resource = resolveResource(words);
-
-  const name = words.at(-1) ?? "app";
+  const { resource, name } = resolveResourceAndName(words);
 
   return {
     action,
